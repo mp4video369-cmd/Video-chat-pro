@@ -13,10 +13,10 @@
 
 <div align="center">
 
-### ⬇️ [CLICK HERE TO DOWNLOAD LATEST ANDROID APK](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY/releases/latest/download/VIDEO-CALL-PRO.apk) ⬇️
+### ⬇️ [CLICK HERE TO DOWNLOAD LATEST ANDROID APK](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO.apk) ⬇️
 
-[![Download APK Button](https://img.shields.io/badge/📲_DOWNLOAD_APK-Latest_Release_(Direct)-8b5cf6?style=for-the-badge&logo=android&logoColor=white)](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY/releases/latest/download/VIDEO-CALL-PRO.apk)
-[![Download from Actions](https://img.shields.io/badge/📦_Download_from-Actions_Artifacts-0284c7?style=for-the-badge&logo=github&logoColor=white)](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY/actions)
+[![Download APK Button](https://img.shields.io/badge/📲_DOWNLOAD_APK-Latest_Release_(Direct)-8b5cf6?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO.apk)
+[![Download from Actions](https://img.shields.io/badge/📦_Download_from-Actions_Artifacts-0284c7?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mp4video369-cmd/Video-chat/actions)
 
 </div>
 
@@ -24,9 +24,9 @@
 
 | Build Flavor | File Name | Direct Download Link | Description |
 | :--- | :--- | :--- | :--- |
-| **Latest Release (Recommended)** | `VIDEO-CALL-PRO.apk` | [Direct Download](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY/releases/latest/download/VIDEO-CALL-PRO.apk) | Latest pre-built APK ready to install |
-| **Debug Build** | `VIDEO-CALL-PRO-debug.apk` | [Direct Download](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY/releases/latest/download/VIDEO-CALL-PRO-debug.apk) | Developer debug build with logcat enabled |
-| **GitHub Actions Artifacts** | `VIDEO-CALL-PRO-Android-APK.zip` | [Browse Artifacts](https://github.com/YOUR_GITHUB_USERNAME/YOUR_REPOSITORY/actions) | Freshly built APK from every git push |
+| **Latest Release (Recommended)** | `VIDEO-CALL-PRO.apk` | [Direct Download](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO.apk) | Latest pre-built APK ready to install |
+| **Debug Build** | `VIDEO-CALL-PRO-debug.apk` | [Direct Download](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO-debug.apk) | Developer debug build with logcat enabled |
+| **GitHub Actions Artifacts** | `VIDEO-CALL-PRO-Android-APK.zip` | [Browse Artifacts](https://github.com/mp4video369-cmd/Video-chat/actions) | Freshly built APK from every git push |
 
 *(Note: Replace `YOUR_GITHUB_USERNAME/YOUR_REPOSITORY` with your actual GitHub username and repository name once published).*
 

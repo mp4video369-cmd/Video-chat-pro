@@ -26,21 +26,22 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare Gradle Wrapper
-        working-directory: ./android
+      - name: Accept Android SDK Licenses
         run: |
-          gradle wrapper --gradle-version 8.2 || true
-          chmod +x gradlew || true
+          yes | sdkmanager --licenses || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
 
       - name: Build Debug & Release APK
         working-directory: ./android
         run: |
-          ./gradlew assembleDebug --no-daemon --stacktrace
-          ./gradlew assembleRelease --no-daemon --stacktrace || true
+          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon --stacktrace || true
 
       - name: Organize Output APK Files
         run: |

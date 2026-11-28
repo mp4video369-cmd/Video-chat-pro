@@ -25,8 +25,8 @@ import {
 export default function App() {
   const [showHub, setShowHub] = useState(false);
   const [activeTab, setActiveTab] = useState<'download' | 'files' | 'install' | 'github'>('download');
-  const [githubUser, setGithubUser] = useState('YOUR_GITHUB_USERNAME');
-  const [githubRepo, setGithubRepo] = useState('video-call-pro');
+  const [githubUser, setGithubUser] = useState('mp4video369-cmd');
+  const [githubRepo, setGithubRepo] = useState('Video-chat');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isZipping, setIsZipping] = useState(false);
   const [bannerCollapsed, setBannerCollapsed] = useState(false);
@@ -377,21 +377,22 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare Gradle Wrapper
-        working-directory: ./android
+      - name: Accept Android SDK Licenses
         run: |
-          gradle wrapper --gradle-version 8.2 || true
-          chmod +x gradlew || true
+          yes | sdkmanager --licenses || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
 
       - name: Build Debug & Release APK
         working-directory: ./android
         run: |
-          ./gradlew assembleDebug --no-daemon --stacktrace
-          ./gradlew assembleRelease --no-daemon --stacktrace || true
+          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon --stacktrace || true
 
       - name: Organize Output APK Files
         run: |
@@ -554,26 +555,50 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
 
       - name: Build Debug & Release APK
         working-directory: ./android
         run: |
-          chmod +x gradlew || true
-          ./gradlew assembleDebug assembleRelease --no-daemon
+          gradle assembleDebug --no-daemon --stacktrace
+          gradle assembleRelease --no-daemon --stacktrace || true
+
+      - name: Organize Output APK Files
+        run: |
+          mkdir -p build-output
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO-debug.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO.apk
+          fi
+          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          fi
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: VIDEO-CALL-PRO-Android-APK
-          path: android/app/build/outputs/apk/**/*.apk
+          path: build-output/*.apk
+          retention-days: 90
 
       - name: Publish APK to GitHub Releases
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            build-output/VIDEO-CALL-PRO.apk
+            build-output/VIDEO-CALL-PRO-debug.apk
+            build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          generate_release_notes: true
         env:
           GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}`
   };
