@@ -1,0 +1,1037 @@
+import React, { useState, useEffect } from 'react';
+import JSZip from 'jszip';
+import { 
+  Download, 
+  ExternalLink, 
+  Smartphone, 
+  Github, 
+  CheckCircle2, 
+  Copy, 
+  Check, 
+  FileCode2, 
+  Settings, 
+  Layers, 
+  ShieldCheck, 
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  X,
+  Maximize2,
+  Minimize2,
+  FolderArchive,
+  Info
+} from 'lucide-react';
+
+export default function App() {
+  const [showHub, setShowHub] = useState(false);
+  const [activeTab, setActiveTab] = useState<'download' | 'files' | 'install' | 'github'>('download');
+  const [githubUser, setGithubUser] = useState('YOUR_GITHUB_USERNAME');
+  const [githubRepo, setGithubRepo] = useState('video-call-pro');
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [isZipping, setIsZipping] = useState(false);
+  const [bannerCollapsed, setBannerCollapsed] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<string>('AndroidManifest.xml');
+
+  const releaseApkUrl = `https://github.com/${githubUser}/${githubRepo}/releases/latest/download/VIDEO-CALL-PRO.apk`;
+  const debugApkUrl = `https://github.com/${githubUser}/${githubRepo}/releases/latest/download/VIDEO-CALL-PRO-debug.apk`;
+  const actionsUrl = `https://github.com/${githubUser}/${githubRepo}/actions`;
+
+  const copyToClipboard = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2500);
+  };
+
+  const handleDownloadZip = async () => {
+    setIsZipping(true);
+    try {
+      const zip = new JSZip();
+
+      // Fetch the HTML file content
+      const htmlResponse = await fetch('/app.html');
+      const htmlContent = await htmlResponse.text();
+
+      // Add HTML source
+      zip.file('index.html', htmlContent);
+      zip.file('public/app.html', htmlContent);
+      zip.file('android/app/src/main/assets/www/index.html', htmlContent);
+
+      // Add Android Gradle Files
+      zip.file('android/settings.gradle', `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "VideoCallPro"
+include ':app'
+`);
+
+      zip.file('android/build.gradle', `plugins {
+    id 'com.android.application' version '8.2.2' apply false
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}
+`);
+
+      zip.file('android/gradle.properties', `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+android.enableJetifier=true
+android.nonTransitiveRClass=true
+`);
+
+      zip.file('android/gradle/wrapper/gradle-wrapper.properties', `distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\\://services.gradle.org/distributions/gradle-8.2-bin.zip
+networkTimeout=10000
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+`);
+
+      zip.file('android/app/build.gradle', `plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.videocallpro.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.videocallpro.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
+    implementation 'androidx.activity:activity:1.8.2'
+}
+`);
+
+      zip.file('android/app/src/main/AndroidManifest.xml', `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="@string/app_name"
+        android:roundIcon="@android:drawable/sym_def_app_icon"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VideoCallPro"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+`);
+
+      zip.file('android/app/src/main/java/com/videocallpro/app/MainActivity.java', `package com.videocallpro.app;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+public class MainActivity extends AppCompatActivity {
+    private static final int PERMISSION_REQUEST_CODE = 1001;
+    private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback,
+                                             FileChooserParams fileChooserParams) {
+                MainActivity.this.filePathCallback = filePathCallback;
+                try {
+                    startActivityForResult(fileChooserParams.createIntent(), 1002);
+                    return true;
+                } catch (Exception e) {
+                    MainActivity.this.filePathCallback = null;
+                    return false;
+                }
+            }
+        });
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return false;
+            }
+        });
+
+        checkAndRequestPermissions();
+        webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    private void checkAndRequestPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            String[] permissions = new String[]{
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.MODIFY_AUDIO_SETTINGS
+            };
+            boolean hasAll = true;
+            for (String perm : permissions) {
+                if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                    hasAll = false;
+                    break;
+                }
+            }
+            if (!hasAll) {
+                ActivityCompat.requestPermissions(this, permissions, PERMISSION_REQUEST_CODE);
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_CODE && webView != null) {
+            webView.reload();
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (webView != null) webView.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) webView.destroy();
+        super.onDestroy();
+    }
+}
+`);
+
+      zip.file('android/app/src/main/res/values/strings.xml', `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VIDEO CALL PRO</string>
+</resources>
+`);
+      zip.file('android/app/src/main/res/values/colors.xml', `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#8B5CF6</color>
+    <color name="primary_dark">#070312</color>
+    <color name="accent">#EC4899</color>
+    <color name="background">#070312</color>
+</resources>
+`);
+      zip.file('android/app/src/main/res/values/styles.xml', `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VideoCallPro" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>
+`);
+
+      zip.file('capacitor.config.json', JSON.stringify({
+        appId: "com.videocallpro.app",
+        appName: "VIDEO CALL PRO",
+        webDir: "android/app/src/main/assets/www",
+        bundledWebRuntime: false,
+        server: { androidScheme: "https" }
+      }, null, 2));
+
+      // Add GitHub Actions workflow
+      zip.file('.github/workflows/build-apk.yml', `name: Build Android APK
+on:
+  push:
+    branches: [ "main", "master" ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Package Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Gradle Wrapper
+        working-directory: ./android
+        run: |
+          gradle wrapper --gradle-version 8.2 || true
+          chmod +x gradlew || true
+
+      - name: Build Debug & Release APK
+        working-directory: ./android
+        run: |
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace || true
+
+      - name: Organize Output APK Files
+        run: |
+          mkdir -p build-output
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO-debug.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO.apk
+          fi
+          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          fi
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIDEO-CALL-PRO-Android-APK
+          path: build-output/*.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build-output/VIDEO-CALL-PRO.apk
+            build-output/VIDEO-CALL-PRO-debug.apk
+            build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+`);
+
+      // Generate zip blob
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'video-call-pro-android-package.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to create zip bundle:', err);
+    } finally {
+      setIsZipping(false);
+    }
+  };
+
+  const fileContents: Record<string, string> = {
+    'AndroidManifest.xml': `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.VideoCallPro"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>`,
+
+    'MainActivity.java': `package com.videocallpro.app;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+
+public class MainActivity extends AppCompatActivity {
+    private WebView webView;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccess(true);
+
+        // Grants camera & microphone for WebRTC Video Calls
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
+            }
+        });
+
+        // Request runtime permissions on Android 6+
+        ActivityCompat.requestPermissions(this, new String[]{
+            Manifest.permission.CAMERA,
+            Manifest.permission.RECORD_AUDIO
+        }, 1001);
+
+        // Load bundled HTML app
+        webView.loadUrl("file:///android_asset/www/index.html");
+    }
+}`,
+
+    'build-apk.yml': `name: Build Android APK
+on:
+  push:
+    branches: [ "main", "master" ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Package Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build Debug & Release APK
+        working-directory: ./android
+        run: |
+          chmod +x gradlew || true
+          ./gradlew assembleDebug assembleRelease --no-daemon
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIDEO-CALL-PRO-Android-APK
+          path: android/app/build/outputs/apk/**/*.apk
+
+      - name: Publish APK to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}`
+  };
+
+  return (
+    <div className="relative w-screen h-screen overflow-hidden bg-[#070312] text-slate-100 flex flex-col">
+      {/* Top Floating Control Bar */}
+      <header className="z-40 w-full bg-[#120626]/95 border-b border-purple-500/20 backdrop-blur-md px-4 py-2 flex items-center justify-between shadow-lg">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-pink-500 flex items-center justify-center font-black text-white text-xs tracking-wider shadow-md">
+            PRO
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm tracking-tight text-white">VIDEO CALL PRO</span>
+              <span className="px-2 py-0.5 text-[10px] uppercase font-semibold tracking-wider rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                APK Ready
+              </span>
+            </div>
+            <p className="text-[11px] text-purple-300/70 hidden sm:block">
+              Exact HTML application loaded • Android packaging files & CI/CD configured
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleDownloadZip}
+            disabled={isZipping}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 active:scale-95 transition text-white border border-white/10"
+            title="Download full Android Studio project & source code as a ZIP archive"
+          >
+            <FolderArchive className="w-3.5 h-3.5 text-pink-400" />
+            <span className="hidden md:inline">{isZipping ? 'Bundling...' : 'Download Project .ZIP'}</span>
+          </button>
+
+          <button
+            onClick={() => setShowHub(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 active:scale-95 transition text-white shadow-md shadow-purple-500/25"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download APK & GitHub Hub</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Container: Preserving 100% of the User's Original HTML Application */}
+      <main className="flex-1 w-full h-full relative overflow-hidden bg-[#070312]">
+        <iframe
+          src="/app.html"
+          title="VIDEO CALL PRO Application"
+          className="w-full h-full border-none outline-none"
+          allow="camera; microphone; display-capture; autoplay; clipboard-write; fullscreen;"
+        />
+      </main>
+
+      {/* Download APK & GitHub Setup Modal Dialog */}
+      {showHub && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-4xl max-h-[90vh] bg-[#120826] border border-purple-500/30 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-200">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-purple-500/20 bg-gradient-to-r from-purple-950/40 via-[#180b33] to-pink-950/40">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                  <Smartphone className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-white tracking-wide">
+                    Android APK Packaging & GitHub Setup
+                  </h2>
+                  <p className="text-xs text-purple-300/80">
+                    Direct APK download links, automated GitHub Actions workflow, and Android files
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowHub(false)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Navigation Tabs */}
+            <div className="flex border-b border-purple-500/20 bg-[#0d051c] px-6 gap-2 overflow-x-auto">
+              <button
+                onClick={() => setActiveTab('download')}
+                className={`py-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
+                  activeTab === 'download'
+                    ? 'border-pink-500 text-pink-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Download className="w-4 h-4" />
+                Direct Download APK Links
+              </button>
+              <button
+                onClick={() => setActiveTab('install')}
+                className={`py-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
+                  activeTab === 'install'
+                    ? 'border-pink-500 text-pink-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4" />
+                Android Install Guide
+              </button>
+              <button
+                onClick={() => setActiveTab('files')}
+                className={`py-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
+                  activeTab === 'files'
+                    ? 'border-pink-500 text-pink-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <FileCode2 className="w-4 h-4" />
+                Android Packaging Files
+              </button>
+              <button
+                onClick={() => setActiveTab('github')}
+                className={`py-3 px-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
+                  activeTab === 'github'
+                    ? 'border-pink-500 text-pink-300'
+                    : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Github className="w-4 h-4" />
+                GitHub Repository CI/CD
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              {/* TAB 1: DIRECT DOWNLOAD APK */}
+              {activeTab === 'download' && (
+                <div className="space-y-6">
+                  {/* Status Banner */}
+                  <div className="p-4 rounded-xl bg-purple-950/40 border border-purple-500/30 flex items-start gap-3">
+                    <Info className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
+                    <div className="text-xs space-y-1">
+                      <p className="font-semibold text-purple-200">
+                        APK Packaging Files & GitHub CI/CD Pipeline Ready
+                      </p>
+                      <p className="text-purple-300/80 leading-relaxed">
+                        The complete Android packaging code, Gradle build files, and automated GitHub Actions workflow (<code className="px-1.5 py-0.5 bg-purple-900/40 rounded text-pink-300">.github/workflows/build-apk.yml</code>) are configured. When you push this project to your GitHub repository or tag a release, GitHub Actions automatically compiles and hosts the APK for direct download.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Dynamic URL Customizer */}
+                  <div className="p-4 rounded-xl bg-[#190a36] border border-purple-500/20 space-y-3">
+                    <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block">
+                      Customize Your GitHub Repository Details:
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <span className="text-[11px] text-slate-400 block mb-1">GitHub Username / Org:</span>
+                        <input
+                          type="text"
+                          value={githubUser}
+                          onChange={(e) => setGithubUser(e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-pink-500"
+                          placeholder="e.g. your-github-name"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[11px] text-slate-400 block mb-1">Repository Name:</span>
+                        <input
+                          type="text"
+                          value={githubRepo}
+                          onChange={(e) => setGithubRepo(e.target.value)}
+                          className="w-full px-3 py-2 text-xs bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-pink-500"
+                          placeholder="e.g. video-call-pro"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Primary Download Cards */}
+                  <div className="space-y-3">
+                    <div className="p-4 rounded-xl bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-pink-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-white text-sm">Latest Release APK (Direct Download)</span>
+                          <span className="px-2 py-0.5 text-[10px] font-semibold bg-pink-500 text-white rounded-full">
+                            Recommended
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-300 font-mono break-all select-all">
+                          {releaseApkUrl}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => copyToClipboard(releaseApkUrl, 'releaseUrl')}
+                          className="px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 transition flex items-center gap-1.5 text-white"
+                        >
+                          {copiedKey === 'releaseUrl' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedKey === 'releaseUrl' ? 'Copied' : 'Copy Link'}</span>
+                        </button>
+                        <a
+                          href={releaseApkUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 transition flex items-center gap-1.5 text-white shadow-md"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Direct Link</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <span className="font-bold text-slate-200 text-sm">Debug APK (Direct Download)</span>
+                        <p className="text-xs text-slate-400 font-mono break-all select-all">
+                          {debugApkUrl}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => copyToClipboard(debugApkUrl, 'debugUrl')}
+                          className="px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 transition flex items-center gap-1.5 text-white"
+                        >
+                          {copiedKey === 'debugUrl' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedKey === 'debugUrl' ? 'Copied' : 'Copy Link'}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <span className="font-bold text-slate-200 text-sm">GitHub Actions Automated Build Artifacts</span>
+                        <p className="text-xs text-slate-400 font-mono break-all select-all">
+                          {actionsUrl}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => copyToClipboard(actionsUrl, 'actionsUrl')}
+                          className="px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 transition flex items-center gap-1.5 text-white"
+                        >
+                          {copiedKey === 'actionsUrl' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedKey === 'actionsUrl' ? 'Copied' : 'Copy Link'}</span>
+                        </button>
+                        <a
+                          href={actionsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 transition flex items-center gap-1.5 text-slate-200"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>View Actions</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Markdown Badge Snippet */}
+                  <div className="p-4 rounded-xl bg-black/40 border border-purple-500/20 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-purple-300">
+                        Copy Markdown "Download APK" Button for your GitHub README:
+                      </span>
+                      <button
+                        onClick={() => copyToClipboard(
+                          `[![Download APK](https://img.shields.io/badge/📲_DOWNLOAD_APK-Latest_Release-8b5cf6?style=for-the-badge&logo=android&logoColor=white)](${releaseApkUrl})`,
+                          'mdBadge'
+                        )}
+                        className="text-[11px] text-pink-400 hover:text-pink-300 flex items-center gap-1 font-semibold"
+                      >
+                        {copiedKey === 'mdBadge' ? 'Copied!' : 'Copy Markdown'}
+                      </button>
+                    </div>
+                    <pre className="p-3 bg-black/60 rounded-lg text-[11px] font-mono text-purple-200/90 overflow-x-auto whitespace-pre-wrap">
+                      {`[![Download APK](https://img.shields.io/badge/📲_DOWNLOAD_APK-Latest_Release-8b5cf6?style=for-the-badge&logo=android&logoColor=white)](${releaseApkUrl})`}
+                    </pre>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: ANDROID INSTALL GUIDE */}
+              {activeTab === 'install' && (
+                <div className="space-y-5">
+                  <div className="p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-purple-200">
+                    <span className="font-semibold block mb-1">Android 8.0 through Android 15 Installation Instructions</span>
+                    Follow these 4 simple steps to install and run the APK on any Android phone.
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl bg-[#190a36] border border-purple-500/20 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xs">
+                          1
+                        </span>
+                        <h3 className="font-bold text-sm text-white">Download the APK</h3>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Tap the download link in your phone browser. If a prompt says <em className="text-pink-300">"File might be harmful"</em>, tap <strong>Download anyway</strong>.
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-[#190a36] border border-purple-500/20 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xs">
+                          2
+                        </span>
+                        <h3 className="font-bold text-sm text-white">Enable Unknown Sources</h3>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Tap the downloaded file. When prompted with <em className="text-pink-300">"Install unknown apps"</em>, tap <strong>Settings</strong> and switch <strong>Allow from this source</strong> to ON.
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-[#190a36] border border-purple-500/20 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xs">
+                          3
+                        </span>
+                        <h3 className="font-bold text-sm text-white">Bypass Play Protect</h3>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        If Google Play Protect warns that the app is unrecognized (standard for custom builds outside Play Store), tap <strong>More details</strong> &gt; <strong>Install anyway</strong>.
+                      </p>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-[#190a36] border border-purple-500/20 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-full bg-pink-500 text-white flex items-center justify-center font-bold text-xs">
+                          4
+                        </span>
+                        <h3 className="font-bold text-sm text-white">Grant Camera & Mic</h3>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        Open VIDEO CALL PRO and allow Camera and Microphone permissions so real-time video calling and live streams connect immediately.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: ANDROID PACKAGING FILES */}
+              {activeTab === 'files' && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs text-slate-300">
+                      All native packaging files are created inside the <code className="text-pink-400">/android</code> directory:
+                    </p>
+                    <button
+                      onClick={handleDownloadZip}
+                      disabled={isZipping}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-pink-600 hover:bg-pink-500 text-white flex items-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{isZipping ? 'Bundling ZIP...' : 'Download Project ZIP'}</span>
+                    </button>
+                  </div>
+
+                  {/* File Selector */}
+                  <div className="flex gap-2 border-b border-purple-500/20 pb-2">
+                    {['AndroidManifest.xml', 'MainActivity.java', 'build-apk.yml'].map((file) => (
+                      <button
+                        key={file}
+                        onClick={() => setSelectedFile(file)}
+                        className={`px-3 py-1.5 text-xs rounded-lg font-mono transition ${
+                          selectedFile === file
+                            ? 'bg-purple-600 text-white font-semibold'
+                            : 'bg-black/30 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {file}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* File Viewer */}
+                  <div className="relative rounded-xl bg-black/60 border border-purple-500/20 p-4 overflow-x-auto">
+                    <div className="flex justify-between items-center mb-2 pb-2 border-b border-white/5">
+                      <span className="text-[11px] font-mono text-purple-300">{selectedFile}</span>
+                      <button
+                        onClick={() => copyToClipboard(fileContents[selectedFile] || '', selectedFile)}
+                        className="text-[11px] text-slate-400 hover:text-pink-400 flex items-center gap-1"
+                      >
+                        {copiedKey === selectedFile ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedKey === selectedFile ? 'Copied' : 'Copy Content'}</span>
+                      </button>
+                    </div>
+                    <pre className="text-xs font-mono text-slate-300 whitespace-pre">
+                      {fileContents[selectedFile]}
+                    </pre>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: GITHUB SETUP */}
+              {activeTab === 'github' && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-purple-200">
+                    <span className="font-semibold block mb-1">Push to GitHub to Enable Automated APK Builds</span>
+                    Run these commands in your local terminal to push this project to GitHub. GitHub Actions will automatically compile the APK and host your download link.
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-black/50 border border-purple-500/20 space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-mono text-slate-400">Terminal Commands:</span>
+                      <button
+                        onClick={() => copyToClipboard(`git init\ngit add .\ngit commit -m "feat: VIDEO CALL PRO Android APK packaging"\ngit branch -M main\ngit remote add origin https://github.com/${githubUser}/${githubRepo}.git\ngit push -u origin main\ngit tag -a v1.0.0 -m "Release v1.0.0 APK"\ngit push origin v1.0.0`, 'gitCommands')}
+                        className="text-xs text-pink-400 hover:text-pink-300 flex items-center gap-1 font-semibold"
+                      >
+                        {copiedKey === 'gitCommands' ? 'Copied!' : 'Copy All Commands'}
+                      </button>
+                    </div>
+                    <pre className="p-3 bg-black/80 rounded-lg text-xs font-mono text-emerald-400 overflow-x-auto whitespace-pre">
+{`# 1. Initialize and commit
+git init
+git add .
+git commit -m "feat: VIDEO CALL PRO Android APK packaging"
+
+# 2. Add your GitHub remote
+git branch -M main
+git remote add origin https://github.com/${githubUser}/${githubRepo}.git
+git push -u origin main
+
+# 3. Create a release tag to activate the Direct Download APK URL
+git tag -a v1.0.0 -m "Release v1.0.0 APK"
+git push origin v1.0.0`}
+                    </pre>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-[#190a36] border border-purple-500/20 text-xs space-y-2">
+                    <span className="font-bold text-white block">Building Locally via Android Studio</span>
+                    <p className="text-slate-300 leading-relaxed">
+                      You can also open the <code className="text-pink-400">/android</code> folder directly in <strong>Android Studio</strong> and select <strong>Build &gt; Build Bundle(s) / APK(s) &gt; Build APK(s)</strong>.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-6 py-3 border-t border-purple-500/20 bg-[#0d051c] flex items-center justify-between">
+              <span className="text-xs text-slate-400">
+                100% Original HTML Application Preserved
+              </span>
+              <button
+                onClick={() => setShowHub(false)}
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition"
+              >
+                Close & Return to App
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

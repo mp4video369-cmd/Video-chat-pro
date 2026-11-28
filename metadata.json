@@ -1,0 +1,9 @@
+{
+  "name": "VIDEO CALL PRO - Android APK & GitHub Release",
+  "description": "Package the VIDEO CALL PRO HTML application into an Android APK with automated GitHub Actions CI/CD, direct download links, and complete Android build files.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

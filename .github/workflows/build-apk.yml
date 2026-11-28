@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Package Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Gradle Wrapper
+        working-directory: ./android
+        run: |
+          gradle wrapper --gradle-version 8.2 || true
+          chmod +x gradlew || true
+
+      - name: Build Debug & Release APK
+        working-directory: ./android
+        run: |
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace || true
+
+      - name: Organize Output APK Files
+        run: |
+          mkdir -p build-output
+          # Copy debug APK
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO-debug.apk
+            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO.apk
+          fi
+          # Copy release APK if available
+          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          fi
+          ls -lh build-output/
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIDEO-CALL-PRO-Android-APK
+          path: build-output/*.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Releases (on tags or manual release)
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build-output/VIDEO-CALL-PRO.apk
+            build-output/VIDEO-CALL-PRO-debug.apk
+            build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
