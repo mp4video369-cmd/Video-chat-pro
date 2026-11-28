@@ -2,6 +2,7 @@ package com.videocallpro.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -83,11 +84,35 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Set WebViewClient to maintain navigation within the app
+        // Set WebViewClient: Keep app files inside WebView, open external ads in browser (Chrome)
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                String url = request.getUrl().toString();
+                return handleUrl(url);
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUrl(url);
+            }
+
+            private boolean handleUrl(String url) {
+                if (url == null) return false;
+                // If it's the app internal page or asset, keep in WebView
+                if (url.startsWith("file:///android_asset/")) {
+                    return false;
+                }
+                // External ads, redirect URLs or external links open safely in phone's default browser (Chrome)
+                // This prevents ads from hijacking the app screen or trapping the user!
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                }
+                return true; // Prevents WebView from loading external ad full screen over the app
             }
         });
 
