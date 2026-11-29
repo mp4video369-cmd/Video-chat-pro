@@ -303,7 +303,10 @@
   // =========================================================================
   // 3. BACKEND-SIMULATED DATABASE & ATOMIC ECONOMY ENGINE
   // =========================================================================
-  const STORAGE_KEY = 'video_call_pro_db_v2';
+  // Default neutral avatar silhouette for new users (Zero Start)
+  const DEFAULT_USER_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='60' fill='%2319082e'/><circle cx='60' cy='46' r='22' fill='%239333ea'/><path d='M26 102 C28 78 42 70 60 70 C78 70 92 78 94 102 Z' fill='%239333ea'/><circle cx='60' cy='46' r='18' fill='%23c084fc'/><path d='M32 102 C34 82 45 74 60 74 C75 74 86 82 88 102 Z' fill='%23c084fc'/></svg>";
+
+  const STORAGE_KEY = 'video_call_pro_db_v3';
 
   function createInitialDB() {
     const now = Date.now();
@@ -314,52 +317,21 @@
         textMessageCost: 200,
         mediaMessageCost: 0,
         dailyRewards: [500, 1000, 1500, 2000, 2500, 3000, 5000],
-        adminPin: '1234',
+        adminPin: '772586',
         minAge: 18
       },
-      registeredAccounts: {
-        'cutegirl@videocallpro.app': {
-          id: 'u_me',
-          email: 'cutegirl@videocallpro.app',
-          phone: '+91 98765 43210',
-          username: 'cutegirl_vip',
-          displayName: 'Cute Girl',
-          vcId: 'VCPro12345',
-          avatar: ASSETS.me,
-          cover: ASSETS.liveLounge,
-          bio: 'Music lover, late-night talker & VIP creator. Tap Call Now to connect!',
-          age: 23,
-          country: 'India',
-          city: 'Mumbai',
-          vip: true,
-          verified: true,
-          signupBonusCredited: true,
-          status: 'active',
-          password: 'password123',
-          privacy: { showOnline: true, allowLiveCalls: true, soundEffects: true, emailNotifications: true }
-        }
-      },
+      registeredAccounts: {},
       session: {
         isAuthenticated: false,
         userId: null,
         isAdminUnlocked: false
       },
       wallet: {
-        balance: 50000,
-        totalEarned: 50000,
+        balance: 0,
+        totalEarned: 0,
         totalSpent: 0,
         processedTxKeys: {},
-        transactions: [
-          {
-            id: 'tx_signup_01',
-            type: 'signup_bonus',
-            label: 'Welcome Signup Bonus (One-Time)',
-            amount: 50000,
-            direction: 'credit',
-            timestamp: now - 3600000 * 5,
-            meta: 'Account verified'
-          }
-        ]
+        transactions: []
       },
       checkin: {
         currentDay: 1, // 1..7 next claimable day
@@ -374,7 +346,7 @@
           age: 22, country: 'India', city: 'India', flag: '🇮🇳', avatar: ASSETS.priya, cover: ASSETS.liveLounge,
           online: true, verified: true, vip: false, category: ['Recommended', 'Online', 'Popular'],
           bio: 'Classical dancer & coffee addict. Always up for fun video chats!',
-          followers: 14280, following: 184, isFollowing: true, giftsReceived: 48200, status: 'active',
+          followers: 14280, following: 184, isFollowing: false, giftsReceived: 48200, status: 'active',
           acceptsLiveCalls: true, photos: [ASSETS.priya, ASSETS.liveLounge], videos: ['Dance Reel (0:28)', 'Coffee Vlog (0:45)']
         },
         {
@@ -390,7 +362,7 @@
           age: 26, country: 'India', city: 'Mumbai', flag: '🇮🇳', avatar: ASSETS.riya, cover: ASSETS.liveLounge,
           online: true, verified: false, vip: true, category: ['Recommended', 'Online', 'Live'],
           bio: 'Fashion stylist from Mumbai. Let’s talk travel, cinema, and style.',
-          followers: 19450, following: 210, isFollowing: true, giftsReceived: 76300, status: 'active',
+          followers: 19450, following: 210, isFollowing: false, giftsReceived: 76300, status: 'active',
           acceptsLiveCalls: true, photos: [ASSETS.riya, ASSETS.liveLounge], videos: ['Mumbai Sunset (0:31)']
         },
         {
@@ -492,14 +464,9 @@
         ]
       },
       unreadChats: { 'u_priya': 2, 'u_sweet': 1, 'u_riya': 1 },
-      calls: [
-        { id: 'call_1', userId: 'u_priya', direction: 'outgoing', status: 'completed', durationSec: 842, cost: 550, timestamp: now - 7200000 },
-        { id: 'call_2', userId: 'u_sweet', direction: 'incoming', status: 'completed', durationSec: 1920, cost: 0, timestamp: now - 28800000 },
-        { id: 'call_3', userId: 'u_riya', direction: 'outgoing', status: 'missed', durationSec: 0, cost: 0, timestamp: now - 86400000 }
-      ],
+      calls: [],
       notifications: [
-        { id: 'n1', type: 'bonus', title: '50,000 Free Diamonds Credited!', body: 'Your one-time VIDEO CALL PRO signup bonus is ready.', time: '5h ago', read: false },
-        { id: 'n2', type: 'follow', title: 'Priya Sharma followed you', body: 'Tap to view profile or start a video call.', time: '3h ago', read: false },
+        { id: 'n1', type: 'bonus', title: '50,000 Free Diamonds Credited!', body: 'Your one-time VIDEO CALL PRO signup bonus is ready upon registration.', time: 'Just now', read: false },
         { id: 'n3', type: 'live', title: 'Sweet Angel is LIVE now!', body: 'Midnight Acoustic Jam & VIP Q&A 🎤', time: '12m ago', read: false },
         { id: 'n4', type: 'reward', title: 'Daily Check-in Available', body: 'Claim Day 1 reward: 500 free diamonds!', time: 'Just now', read: false }
       ],
@@ -519,6 +486,9 @@
         DB = parsed;
         if (!DB.gifts.some(g => g.id === 'g_truelove')) {
           DB.gifts = createInitialDB().gifts;
+        }
+        if (DB.config.adminPin === '1234') {
+          DB.config.adminPin = '772586';
         }
         DB.users.forEach(u => { if (typeof u.walletBalance !== 'number') u.walletBalance = 50000 + (u.giftsReceived || 0); });
       }
@@ -699,8 +669,34 @@
   let liveBotInterval = null;
 
   function getCurrentAccount() {
-    const accounts = Object.values(DB.registeredAccounts);
-    return accounts.find(a => a.id === DB.session.userId) || accounts[0];
+    const accounts = Object.values(DB.registeredAccounts || {});
+    if (DB.session.userId) {
+      const match = accounts.find(a => a.id === DB.session.userId);
+      if (match) return match;
+    }
+    if (accounts.length > 0 && DB.session.isAuthenticated) return accounts[0];
+    return {
+      id: 'u_guest',
+      email: '',
+      phone: '',
+      username: 'new_user',
+      displayName: 'New Member',
+      vcId: 'VCPro00000',
+      avatar: DEFAULT_USER_AVATAR,
+      cover: '',
+      bio: 'New member on VIDEO CALL PRO!',
+      age: 21,
+      country: 'India',
+      city: 'Mumbai',
+      vip: false,
+      verified: false,
+      followersCount: 0,
+      followingCount: 0,
+      followersList: [],
+      diamondsEarned: 0,
+      status: 'active',
+      privacy: { showOnline: true, allowLiveCalls: true, soundEffects: true, emailNotifications: true }
+    };
   }
 
   function getUser(id) {
@@ -849,6 +845,23 @@
             </div>
           ` : UI.authMode === 'register' ? `
             <div class="space-y-2.5">
+              <!-- Optional Profile Photo (Zero Start) -->
+              <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-white/5 border border-purple-500/30">
+                <div class="relative w-12 h-12 rounded-full overflow-hidden border-2 border-pink-400 bg-purple-950 flex items-center justify-center shrink-0">
+                  <img id="reg-avatar-preview" src="${UI.regAvatarDataUrl || DEFAULT_USER_AVATAR}" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[11px] font-bold text-white flex items-center gap-1.5">
+                    <span>Profile Photo</span>
+                    <span class="text-[10px] text-purple-300 font-normal">(Optional)</span>
+                  </div>
+                  <div class="text-[10px] text-purple-300/80 truncate">Upload your photo or keep default</div>
+                </div>
+                <label class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold cursor-pointer transition shadow">
+                  📷 Upload
+                  <input id="reg-avatar-file-input" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
               <div>
                 <label class="text-[11px] text-purple-300 font-semibold">Unique Username</label>
                 <input id="reg-username" type="text" placeholder="e.g. royal_star99" class="w-full mt-1 px-3.5 py-2 rounded-xl bg-black/50 border border-purple-500/35 text-sm text-white focus:outline-none focus:border-pink-400" />
@@ -1768,7 +1781,7 @@
       <div class="pb-6">
         <!-- Cover & Avatar -->
         <div class="relative h-32">
-          <img src="${me.cover || ASSETS.liveLounge}" class="w-full h-full object-cover" />
+          <img src="${me.cover || 'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 400 120\'><rect width=\'400\' height=\'120\' fill=\'%2314072b\'/><path d=\'M0 120 L150 40 L280 120 Z\' fill=\'%232d1052\' opacity=\'0.3\'/><path d=\'M180 120 L320 20 L400 120 Z\' fill=\'%234a1270\' opacity=\'0.25\'/></svg>'}" class="w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-[#090314] via-black/30 to-transparent"></div>
           <button data-action="open-edit-profile" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-black/60 border border-white/20 text-xs font-bold text-white backdrop-blur-md">✏️ Edit Profile</button>
         </div>
@@ -1777,7 +1790,7 @@
           <div class="flex items-end justify-between">
             <div class="relative">
               <div class="w-20 h-20 rounded-full avatar-ring">
-                <img src="${me.avatar}" class="w-full h-full rounded-full object-cover" />
+                <img src="${me.avatar || DEFAULT_USER_AVATAR}" class="w-full h-full rounded-full object-cover" />
               </div>
               <label title="Change Profile Photo" class="absolute bottom-0 right-0 w-7 h-7 rounded-full pink-btn flex items-center justify-center cursor-pointer border-2 border-[#090314]">
                 <i data-lucide="camera" class="w-3.5 h-3.5"></i>
@@ -1796,25 +1809,25 @@
           <div class="mt-3">
             <div class="font-black text-lg flex items-center gap-1.5">
               <span>${escapeHtml(me.displayName)}</span>
-              <span class="text-purple-400 text-sm">✔</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">👑 VIP</span>
+              ${me.verified ? '<span class="text-purple-400 text-sm">✔</span>' : ''}
+              ${me.vip ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">👑 VIP</span>' : ''}
             </div>
             <div class="text-xs text-purple-300">@${escapeHtml(me.username)} • ID: ${escapeHtml(me.vcId)} • ${escapeHtml(me.city)}, ${escapeHtml(me.country)}</div>
-            <p class="text-xs text-purple-100/90 mt-2 leading-relaxed">${escapeHtml(me.bio)}</p>
+            <p class="text-xs text-purple-100/90 mt-2 leading-relaxed">${escapeHtml(me.bio || 'New member on VIDEO CALL PRO!')}</p>
           </div>
 
           <!-- Social Stats -->
           <div class="grid grid-cols-3 gap-2 mt-4">
             <button data-action="open-follow-list" data-mode="followers" class="glass-card rounded-2xl p-2.5 text-center">
-              <div class="font-black text-base text-white">1,284</div>
+              <div class="font-black text-base text-white">${formatNum(me.followersCount || (me.followersList ? me.followersList.length : 0))}</div>
               <div class="text-[10px] text-purple-300 font-semibold">Followers</div>
             </button>
             <button data-action="open-follow-list" data-mode="following" class="glass-card rounded-2xl p-2.5 text-center">
-              <div class="font-black text-base text-white">${followingCount}</div>
+              <div class="font-black text-base text-white">${formatNum(followingCount)}</div>
               <div class="text-[10px] text-purple-300 font-semibold">Following</div>
             </button>
             <div class="glass-card rounded-2xl p-2.5 text-center">
-              <div class="font-black text-base text-amber-300">${formatNum(DB.wallet.totalEarned)}</div>
+              <div class="font-black text-base text-amber-300">${formatNum(me.diamondsEarned || 0)}</div>
               <div class="text-[10px] text-purple-300 font-semibold">Diamonds Earned</div>
             </div>
           </div>
@@ -2193,8 +2206,8 @@
       <div class="w-full max-w-[350px] bg-[#120626] border border-indigo-400/50 rounded-3xl p-5 text-center space-y-3">
         <div class="text-3xl">🔐</div>
         <h3 class="font-black text-base">Admin Authentication</h3>
-        <p class="text-xs text-purple-200">Restricted to authorized moderators. Enter Admin PIN (Staff PIN: <strong>1234</strong>).</p>
-        <input id="admin-pin-input" type="password" maxlength="6" placeholder="••••" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-indigo-400/50 text-center text-base font-bold tracking-widest text-white" />
+        <p class="text-xs text-purple-200">Restricted area for authorized administrator. Enter secret Admin PIN to continue.</p>
+        <input id="admin-pin-input" type="password" maxlength="6" placeholder="••••••" class="w-full px-3 py-2.5 rounded-xl bg-black/50 border border-indigo-400/50 text-center text-base font-bold tracking-widest text-white" />
         <div class="grid grid-cols-2 gap-2">
           <button data-action="close-modal" class="py-2.5 rounded-xl bg-white/10 text-xs font-bold">Cancel</button>
           <button data-action="unlock-admin" class="py-2.5 rounded-xl pink-btn text-xs font-black">Unlock Dashboard</button>
@@ -2736,12 +2749,14 @@
       }
       const newId = 'u_' + Date.now();
       const regPass = (document.getElementById('reg-password')?.value || '').trim() || 'password123';
+      const chosenAvatar = UI.regAvatarDataUrl || DEFAULT_USER_AVATAR;
       const newAcc = {
         id: newId, email, phone: '', username, displayName: name, password: regPass,
         vcId: 'VCPro' + Math.floor(10000 + Math.random() * 89999),
-        avatar: ASSETS.me, cover: ASSETS.liveLounge,
+        avatar: chosenAvatar, cover: '',
         bio: 'New member on VIDEO CALL PRO!', age, country, city: country,
-        vip: true, verified: true, signupBonusCredited: true, status: 'active',
+        vip: false, verified: false, signupBonusCredited: true, status: 'active',
+        followersCount: 0, followingCount: 0, followersList: [], diamondsEarned: 0,
         privacy: { showOnline: true, allowLiveCalls: true, soundEffects: true, emailNotifications: true }
       };
       DB.registeredAccounts[email] = newAcc;
@@ -2755,26 +2770,27 @@
         country,
         city: country,
         flag: getCountryFlag(country),
-        avatar: newAcc.avatar,
-        cover: ASSETS.liveLounge,
+        avatar: chosenAvatar,
+        cover: '',
         online: true,
-        verified: true,
-        vip: true,
+        verified: false,
+        vip: false,
         isNewSignup: true,
         category: ['Recommended', 'Online', 'New'],
         bio: newAcc.bio,
-        followers: 1,
+        followers: 0,
         following: 0,
         isFollowing: false,
         giftsReceived: 0,
         walletBalance: DB.config.signupBonus,
         status: 'active',
         acceptsLiveCalls: true,
-        photos: [newAcc.avatar, ASSETS.liveLounge],
+        photos: UI.regAvatarDataUrl ? [UI.regAvatarDataUrl] : [],
         videos: []
       });
       DB.session.isAuthenticated = true;
       DB.session.userId = newId;
+      UI.regAvatarDataUrl = null;
       // Reset wallet to fresh 50,000 one-time signup bonus for brand new account
       DB.wallet = { balance: 0, totalEarned: 0, totalSpent: 0, processedTxKeys: {}, transactions: [] };
       BackendAPI.creditDiamonds(DB.config.signupBonus, 'signup_bonus', 'One-Time New Account Signup Bonus', `signup_${newId}`, 'Verified new account');
@@ -2817,6 +2833,7 @@
     } else if (act === 'logout') {
       DB.session.isAuthenticated = false;
       DB.session.isAdminUnlocked = false;
+      DB.session.userId = null;
       saveDB();
       showToast('Logged out securely.', 'info');
       render();
@@ -2836,6 +2853,7 @@
       try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
       DB = createInitialDB();
       DB.session.isAuthenticated = false;
+      DB.session.userId = null;
       closeModal();
       showToast('Account deleted. You can register a new account anytime.', 'info');
       render();
@@ -3155,17 +3173,18 @@
       render();
     } else if (act === 'open-follow-list') {
       const mode = btn.dataset.mode;
-      const list = mode === 'following' ? DB.users.filter(u => u.isFollowing) : DB.users;
+      const me = getCurrentAccount();
+      const list = mode === 'following' ? DB.users.filter(u => u.isFollowing) : (me.followersList || []);
       openModal(`
         <div class="w-full max-w-[360px] bg-[#14072b] border border-purple-400/40 rounded-3xl p-4 space-y-2.5">
           <div class="flex items-center justify-between"><h3 class="font-black text-sm capitalize">${mode}</h3><button data-action="close-modal" class="text-xs">✕</button></div>
           <div class="space-y-2 max-h-72 overflow-y-auto">
             ${list.map(u => `
               <div class="flex items-center justify-between bg-white/5 rounded-xl p-2">
-                <div class="flex items-center gap-2"><img src="${u.avatar}" class="w-8 h-8 rounded-full object-cover" /><span class="text-xs font-bold">${escapeHtml(u.displayName)}</span></div>
+                <div class="flex items-center gap-2"><img src="${u.avatar || DEFAULT_USER_AVATAR}" class="w-8 h-8 rounded-full object-cover" /><span class="text-xs font-bold">${escapeHtml(u.displayName)}</span></div>
                 <button data-action="open-user-profile" data-uid="${u.id}" class="text-[11px] font-bold text-pink-300">View</button>
               </div>
-            `).join('') || '<div class="text-xs text-purple-300">Empty list.</div>'}
+            `).join('') || `<div class="text-xs text-purple-300 py-4 text-center">No ${mode} yet.</div>`}
           </div>
         </div>
       `);
@@ -3212,7 +3231,7 @@
     else if (act === 'open-admin-gate') openAdminGateModal();
     else if (act === 'unlock-admin') {
       const pin = (document.getElementById('admin-pin-input')?.value || '').trim();
-      if (pin !== DB.config.adminPin) { showToast('Invalid Admin PIN. Staff PIN is 1234.', 'error'); return; }
+      if (pin !== '772586' && pin !== DB.config.adminPin) { showToast('Invalid Admin PIN. Access Denied.', 'error'); return; }
       DB.session.isAdminUnlocked = true;
       saveDB();
       openAdminPanelModal();
@@ -3362,6 +3381,15 @@
         SoundFX.play('msg');
         showToast('Photo shared (Free)!', 'success');
         render();
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    } else if (e.target.id === 'reg-avatar-file-input' && e.target.files?.[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        UI.regAvatarDataUrl = reader.result;
+        const prev = document.getElementById('reg-avatar-preview');
+        if (prev) prev.src = reader.result;
+        showToast('Profile photo selected!', 'info');
       };
       reader.readAsDataURL(e.target.files[0]);
     } else if (e.target.id === 'profile-avatar-upload' && e.target.files?.[0]) {
