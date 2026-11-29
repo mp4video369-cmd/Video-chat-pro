@@ -303,7 +303,7 @@
   // =========================================================================
   // 3. BACKEND-SIMULATED DATABASE & ATOMIC ECONOMY ENGINE
   // =========================================================================
-  const STORAGE_KEY = 'video_call_pro_db_v1';
+  const STORAGE_KEY = 'video_call_pro_db_v2';
 
   function createInitialDB() {
     const now = Date.now();
@@ -340,8 +340,8 @@
         }
       },
       session: {
-        isAuthenticated: true,
-        userId: 'u_me',
+        isAuthenticated: false,
+        userId: null,
         isAdminUnlocked: false
       },
       wallet: {
@@ -650,8 +650,8 @@
     activeCall: null, // { userId, sessionId, state: 'ringing'|'connected', connectedAt, durationSec, camOn, micOn, speakerOn, frontCam, fromLiveId, billed, simulateReject }
     walletFilter: 'all',
     giftStoreTab: 'all',
-    authMode: 'login', // login | register | reset
-    authPrefillEmail: 'cutegirl@videocallpro.app',
+    authMode: 'register', // login | register | reset
+    authPrefillEmail: '',
     authDuplicateMsg: '',
     resetStep: 'request', // request | email_sent | new_password
     resetTargetEmail: '',
@@ -830,19 +830,19 @@
 
         <div class="glass-card rounded-3xl p-5 my-5">
           <div class="grid grid-cols-2 gap-1.5 bg-black/40 p-1 rounded-2xl mb-4 text-xs font-bold">
-            <button data-action="auth-tab" data-mode="login" class="py-2 rounded-xl transition ${UI.authMode==='login'?'bg-purple-600 text-white':'text-purple-300'}">Sign In</button>
-            <button data-action="auth-tab" data-mode="register" class="py-2 rounded-xl transition ${UI.authMode==='register'?'bg-purple-600 text-white':'text-purple-300'}">Register</button>
+            <button data-action="auth-tab" data-mode="register" class="py-2.5 rounded-xl transition ${UI.authMode==='register'?'bg-purple-600 text-white shadow-md':'text-purple-300'}">Register (Sign Up)</button>
+            <button data-action="auth-tab" data-mode="login" class="py-2.5 rounded-xl transition ${UI.authMode==='login'?'bg-purple-600 text-white shadow-md':'text-purple-300'}">Sign In (Login)</button>
           </div>
 
           ${UI.authMode === 'login' ? `
             <div class="space-y-3">
               <div>
                 <label class="text-[11px] text-purple-300 font-semibold">Email or Username</label>
-                <input id="auth-email" type="text" value="${escapeHtml(UI.authPrefillEmail)}" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-purple-500/35 text-sm text-white focus:outline-none focus:border-pink-400" />
+                <input id="auth-email" type="text" placeholder="you@example.com or username" value="${escapeHtml(UI.authPrefillEmail)}" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-purple-500/35 text-sm text-white focus:outline-none focus:border-pink-400" />
               </div>
               <div>
                 <label class="text-[11px] text-purple-300 font-semibold">Password</label>
-                <input id="auth-pass" type="password" value="••••••••" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-purple-500/35 text-sm text-white focus:outline-none focus:border-pink-400" />
+                <input id="auth-pass" type="password" placeholder="Enter your password" value="" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-purple-500/35 text-sm text-white focus:outline-none focus:border-pink-400" />
               </div>
               <button data-action="auth-login" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-sm">Sign In to VIDEO CALL PRO</button>
               <button data-action="auth-tab" data-mode="reset" class="w-full text-center text-xs text-pink-300 hover:underline pt-1.5">Forgot Password? Reset via Email Link</button>
