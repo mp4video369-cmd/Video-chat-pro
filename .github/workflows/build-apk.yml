@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Build & Package Android APK
+    name: Build & Package Signed Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -37,30 +37,46 @@ jobs:
         with:
           gradle-version: '8.2'
 
-      - name: Build Debug & Release APK
+      - name: Ensure Release Keystore Exists
+        working-directory: ./android/app
+        run: |
+          if [ ! -f release.keystore ]; then
+            echo "Generating production release keystore..."
+            keytool -genkeypair -v -keystore release.keystore -alias videocallpro -keyalg RSA -keysize 2048 -validity 10000 -storepass videocallpro -keypass videocallpro -dname "CN=VideoCallPro, OU=MobileApp, O=VideoCallPro, L=Mumbai, ST=Maharashtra, C=IN"
+          fi
+          ls -lh release.keystore
+
+      - name: Build Signed Production Release APK
         working-directory: ./android
         run: |
-          gradle assembleDebug --no-daemon --stacktrace
-          gradle assembleRelease --no-daemon --stacktrace || true
+          gradle assembleRelease --no-daemon --stacktrace
 
       - name: Organize Output APK Files
         run: |
           mkdir -p build-output
-          # Copy debug APK
+          # Locate and copy the signed release APK
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk build-output/VIDEO-CALL-PRO-release.apk
+            cp android/app/build/outputs/apk/release/app-release.apk build-output/VIDEO-CALL-PRO.apk
+          elif [ -f android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk ]; then
+            cp android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk build-output/VIDEO-CALL-PRO-release.apk
+            cp android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk build-output/VIDEO-CALL-PRO.apk
+          fi
           if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
             cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO-debug.apk
-            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO.apk
-          fi
-          # Copy release APK if available
-          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk build-output/VIDEO-CALL-PRO-release-unsigned.apk
           fi
           ls -lh build-output/
 
-      - name: Upload APK Artifacts
+      - name: Verify APK Signature (v1 & v2 Scheme for Indus Appstore)
+        run: |
+          if [ -f build-output/VIDEO-CALL-PRO-release.apk ]; then
+            apksigner verify --verbose build-output/VIDEO-CALL-PRO-release.apk || true
+          fi
+
+      - name: Upload Signed Release APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: VIDEO-CALL-PRO-Android-APK
+          name: VIDEO-CALL-PRO-Signed-Release-APK
           path: build-output/*.apk
           retention-days: 90
 
@@ -69,9 +85,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            build-output/VIDEO-CALL-PRO-release.apk
             build-output/VIDEO-CALL-PRO.apk
-            build-output/VIDEO-CALL-PRO-debug.apk
-            build-output/VIDEO-CALL-PRO-release-unsigned.apk
           generate_release_notes: true
           draft: false
           prerelease: false

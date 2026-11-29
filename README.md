@@ -24,11 +24,25 @@
 
 | Build Flavor | File Name | Direct Download Link | Description |
 | :--- | :--- | :--- | :--- |
-| **Latest Release (Recommended)** | `VIDEO-CALL-PRO.apk` | [Direct Download](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO.apk) | Latest pre-built APK ready to install |
-| **Debug Build** | `VIDEO-CALL-PRO-debug.apk` | [Direct Download](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO-debug.apk) | Developer debug build with logcat enabled |
-| **GitHub Actions Artifacts** | `VIDEO-CALL-PRO-Android-APK.zip` | [Browse Artifacts](https://github.com/mp4video369-cmd/Video-chat/actions) | Freshly built APK from every git push |
+| **Signed Production Release (Indus Appstore Ready)** | `VIDEO-CALL-PRO.apk` | [Direct Download](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO.apk) | Production signed APK with v1+v2 scheme, non-debuggable |
+| **Release APK (Mirrored)** | `VIDEO-CALL-PRO-release.apk` | [Direct Download](https://github.com/mp4video369-cmd/Video-chat/releases/latest/download/VIDEO-CALL-PRO-release.apk) | Direct release APK mirror |
+| **GitHub Actions Artifacts** | `VIDEO-CALL-PRO-Signed-Release-APK.zip` | [Browse Artifacts](https://github.com/mp4video369-cmd/Video-chat/actions) | Latest signed APK built from GitHub Actions |
 
-*(Note: Replace `YOUR_GITHUB_USERNAME/YOUR_REPOSITORY` with your actual GitHub username and repository name once published).*
+---
+
+## 🏬 Indus Appstore & Production Release Specifications
+
+This APK is configured to meet all Indus Appstore developer requirements:
+- **Package ID:** `com.videocallpro.app` (Clean release ID, no `.debug` suffix)
+- **Debuggable Status:** `android:debuggable="false"` (Enforced in release build)
+- **Signature Schemes:** Both **APK Signature Scheme v1 (JAR)** and **v2 (Full APK Signature)** are enabled
+- **Target SDK:** 34 (Android 14) / Min SDK: 24 (Android 7.0+)
+- **Release Keystore Details:**
+  - Keystore File: `android/app/release.keystore`
+  - Keystore Password: `videocallpro`
+  - Key Alias: `videocallpro`
+  - Key Password: `videocallpro`
+  - Key Algorithm: RSA 2048-bit (Validity: 10,000 Days)
 
 ---
 

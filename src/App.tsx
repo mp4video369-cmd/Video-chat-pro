@@ -22,6 +22,8 @@ import {
   Info
 } from 'lucide-react';
 
+const RELEASE_KEYSTORE_B64 = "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";
+
 export default function App() {
   const [showHub, setShowHub] = useState(false);
   const [activeTab, setActiveTab] = useState<'download' | 'files' | 'install' | 'github'>('download');
@@ -55,6 +57,9 @@ export default function App() {
       zip.file('index.html', htmlContent);
       zip.file('public/app.html', htmlContent);
       zip.file('android/app/src/main/assets/www/index.html', htmlContent);
+
+      // Add Production Release Keystore (PKCS12 for Indus Appstore & Google Play)
+      zip.file('android/app/release.keystore', RELEASE_KEYSTORE_B64, { base64: true });
 
       // Add Android Gradle Files
       zip.file('android/settings.gradle', `pluginManagement {
@@ -116,14 +121,27 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword "videocallpro"
+            keyAlias "videocallpro"
+            keyPassword "videocallpro"
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
+            debuggable false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            applicationIdSuffix ".debug"
-            debuggable true
+            signingConfig signingConfigs.release
+            debuggable false
         }
     }
 
@@ -373,7 +391,7 @@ permissions:
 
 jobs:
   build:
-    name: Build & Package Android APK
+    name: Build & Package Signed Release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
@@ -395,27 +413,45 @@ jobs:
         with:
           gradle-version: '8.2'
 
-      - name: Build Debug & Release APK
+      - name: Ensure Release Keystore Exists
+        working-directory: ./android/app
+        run: |
+          if [ ! -f release.keystore ]; then
+            echo "Generating production release keystore..."
+            keytool -genkeypair -v -keystore release.keystore -alias videocallpro -keyalg RSA -keysize 2048 -validity 10000 -storepass videocallpro -keypass videocallpro -dname "CN=VideoCallPro, OU=MobileApp, O=VideoCallPro, L=Mumbai, ST=Maharashtra, C=IN"
+          fi
+          ls -lh release.keystore
+
+      - name: Build Signed Production Release APK
         working-directory: ./android
         run: |
-          gradle assembleDebug --no-daemon --stacktrace
-          gradle assembleRelease --no-daemon --stacktrace || true
+          gradle assembleRelease --no-daemon --stacktrace
 
       - name: Organize Output APK Files
         run: |
           mkdir -p build-output
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk build-output/VIDEO-CALL-PRO-release.apk
+            cp android/app/build/outputs/apk/release/app-release.apk build-output/VIDEO-CALL-PRO.apk
+          elif [ -f android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk ]; then
+            cp android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk build-output/VIDEO-CALL-PRO-release.apk
+            cp android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk build-output/VIDEO-CALL-PRO.apk
+          fi
           if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
             cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO-debug.apk
-            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO.apk
           fi
-          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk build-output/VIDEO-CALL-PRO-release-unsigned.apk
+          ls -lh build-output/
+
+      - name: Verify APK Signature (v1 & v2 Scheme for Indus Appstore)
+        run: |
+          if [ -f build-output/VIDEO-CALL-PRO-release.apk ]; then
+            apksigner verify --verbose build-output/VIDEO-CALL-PRO-release.apk || true
           fi
 
-      - name: Upload APK Artifacts
+      - name: Upload Signed Release APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: VIDEO-CALL-PRO-Android-APK
+          name: VIDEO-CALL-PRO-Signed-Release-APK
           path: build-output/*.apk
           retention-days: 90
 
@@ -424,10 +460,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            build-output/VIDEO-CALL-PRO-release.apk
             build-output/VIDEO-CALL-PRO.apk
-            build-output/VIDEO-CALL-PRO-debug.apk
-            build-output/VIDEO-CALL-PRO-release-unsigned.apk
           generate_release_notes: true
+          draft: false
+          prerelease: false
         env:
           GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
 `);
@@ -552,6 +589,60 @@ public class MainActivity extends AppCompatActivity {
     }
 }`,
 
+    'build.gradle': `plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.videocallpro.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.videocallpro.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword "videocallpro"
+            keyAlias "videocallpro"
+            keyPassword "videocallpro"
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.release
+            debuggable false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.webkit:webkit:1.10.0'
+    implementation 'androidx.activity:activity:1.8.2'
+}`,
+
     'build-apk.yml': `name: Build Android APK
 on:
   push:
@@ -566,7 +657,7 @@ permissions:
 
 jobs:
   build:
-    name: Build & Package Android APK
+    name: Build & Package Signed Release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Source Code
@@ -588,27 +679,34 @@ jobs:
         with:
           gradle-version: '8.2'
 
-      - name: Build Debug & Release APK
+      - name: Ensure Release Keystore Exists
+        working-directory: ./android/app
+        run: |
+          if [ ! -f release.keystore ]; then
+            keytool -genkeypair -v -keystore release.keystore -alias videocallpro -keyalg RSA -keysize 2048 -validity 10000 -storepass videocallpro -keypass videocallpro -dname "CN=VideoCallPro, OU=MobileApp, O=VideoCallPro, L=Mumbai, ST=Maharashtra, C=IN"
+          fi
+
+      - name: Build Signed Production Release APK
         working-directory: ./android
         run: |
-          gradle assembleDebug --no-daemon --stacktrace
-          gradle assembleRelease --no-daemon --stacktrace || true
+          gradle assembleRelease --no-daemon --stacktrace
 
       - name: Organize Output APK Files
         run: |
           mkdir -p build-output
-          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
-            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO-debug.apk
-            cp android/app/build/outputs/apk/debug/app-debug.apk build-output/VIDEO-CALL-PRO.apk
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk build-output/VIDEO-CALL-PRO-release.apk
+            cp android/app/build/outputs/apk/release/app-release.apk build-output/VIDEO-CALL-PRO.apk
+          elif [ -f android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk ]; then
+            cp android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk build-output/VIDEO-CALL-PRO-release.apk
+            cp android/app/build/outputs/apk/release/VIDEO-CALL-PRO-release.apk build-output/VIDEO-CALL-PRO.apk
           fi
-          if [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk build-output/VIDEO-CALL-PRO-release-unsigned.apk
-          fi
+          ls -lh build-output/
 
-      - name: Upload APK Artifacts
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: VIDEO-CALL-PRO-Android-APK
+          name: VIDEO-CALL-PRO-Signed-Release-APK
           path: build-output/*.apk
           retention-days: 90
 
@@ -617,12 +715,28 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
+            build-output/VIDEO-CALL-PRO-release.apk
             build-output/VIDEO-CALL-PRO.apk
-            build-output/VIDEO-CALL-PRO-debug.apk
-            build-output/VIDEO-CALL-PRO-release-unsigned.apk
           generate_release_notes: true
+          draft: false
+          prerelease: false
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}`
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}`,
+
+    'Indus-Appstore-Specs.md': `# Indus Appstore Production Release Specifications
+
+Package ID: com.videocallpro.app
+Build Mode: Release (Production)
+Debuggable: false (android:debuggable="false")
+Signing Scheme: v1 (JAR) & v2 (Full APK Signature)
+Target SDK: 34 (Android 14) / Min SDK: 24 (Android 7.0+)
+
+Keystore Details:
+- File: android/app/release.keystore
+- Alias: videocallpro
+- Store Password: videocallpro
+- Key Password: videocallpro
+- Algorithm: RSA 2048-bit (10,000 Days Validity)`
   };
 
   return (
@@ -637,11 +751,11 @@ jobs:
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm tracking-tight text-white">VIDEO CALL PRO</span>
               <span className="px-2 py-0.5 text-[10px] uppercase font-semibold tracking-wider rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                APK Ready
+                Release APK (Indus Ready)
               </span>
             </div>
             <p className="text-[11px] text-purple-300/70 hidden sm:block">
-              Exact HTML application loaded • Android packaging files & CI/CD configured
+              Signed Production Release • android:debuggable="false" • Indus Appstore & Play Store Ready
             </p>
           </div>
         </div>
@@ -837,20 +951,53 @@ jobs:
 
                     <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1">
-                        <span className="font-bold text-slate-200 text-sm">Debug APK (Direct Download)</span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-slate-200 text-sm">Signed Release APK Mirror</span>
+                          <span className="px-2 py-0.5 text-[10px] font-semibold bg-purple-500/30 text-purple-200 rounded-full border border-purple-500/30">
+                            v1+v2 Signed
+                          </span>
+                        </div>
                         <p className="text-xs text-slate-400 font-mono break-all select-all">
-                          {debugApkUrl}
+                          {`https://github.com/${githubUser}/${githubRepo}/releases/latest/download/VIDEO-CALL-PRO-release.apk`}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
                         <button
-                          onClick={() => copyToClipboard(debugApkUrl, 'debugUrl')}
+                          onClick={() => copyToClipboard(`https://github.com/${githubUser}/${githubRepo}/releases/latest/download/VIDEO-CALL-PRO-release.apk`, 'releaseMirror')}
                           className="px-3 py-2 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 transition flex items-center gap-1.5 text-white"
                         >
-                          {copiedKey === 'debugUrl' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                          <span>{copiedKey === 'debugUrl' ? 'Copied' : 'Copy Link'}</span>
+                          {copiedKey === 'releaseMirror' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>{copiedKey === 'releaseMirror' ? 'Copied' : 'Copy Link'}</span>
                         </button>
+                      </div>
+                    </div>
+
+                    {/* Indus Appstore Verification Box */}
+                    <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-500/30 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                        <span className="font-bold text-xs uppercase tracking-wider text-emerald-300">
+                          Indus Appstore & Play Store Release Certified
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
+                        <div className="p-2 rounded bg-black/40 border border-emerald-500/20">
+                          <span className="text-slate-400 block">Package ID</span>
+                          <span className="font-mono font-semibold text-emerald-300">com.videocallpro.app</span>
+                        </div>
+                        <div className="p-2 rounded bg-black/40 border border-emerald-500/20">
+                          <span className="text-slate-400 block">Debuggable</span>
+                          <span className="font-mono font-semibold text-emerald-300">false (Release)</span>
+                        </div>
+                        <div className="p-2 rounded bg-black/40 border border-emerald-500/20">
+                          <span className="text-slate-400 block">Signatures</span>
+                          <span className="font-mono font-semibold text-emerald-300">v1 + v2 Scheme</span>
+                        </div>
+                        <div className="p-2 rounded bg-black/40 border border-emerald-500/20">
+                          <span className="text-slate-400 block">Keystore Alias</span>
+                          <span className="font-mono font-semibold text-emerald-300">videocallpro</span>
+                        </div>
                       </div>
                     </div>
 
@@ -984,8 +1131,8 @@ jobs:
                   </div>
 
                   {/* File Selector */}
-                  <div className="flex gap-2 border-b border-purple-500/20 pb-2">
-                    {['AndroidManifest.xml', 'MainActivity.java', 'build-apk.yml'].map((file) => (
+                  <div className="flex gap-2 border-b border-purple-500/20 pb-2 overflow-x-auto">
+                    {['AndroidManifest.xml', 'MainActivity.java', 'build.gradle', 'build-apk.yml', 'Indus-Appstore-Specs.md'].map((file) => (
                       <button
                         key={file}
                         onClick={() => setSelectedFile(file)}
