@@ -2,13 +2,17 @@ package com.videocallpro.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.View;
+import android.os.Message;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -20,10 +24,12 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 1001;
+    private static final int FILE_CHOOSER_REQUEST_CODE = 1002;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
 
@@ -39,9 +45,11 @@ public class MainActivity extends AppCompatActivity {
         webView = new WebView(this);
         setContentView(webView);
 
-        // Configure modern WebSettings
+        // Configure modern WebSettings with strict popup/window blocking
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
@@ -52,13 +60,18 @@ public class MainActivity extends AppCompatActivity {
         settings.setDisplayZoomControls(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setBlockNetworkImage(false);
+        settings.setBlockNetworkLoads(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
+        CookieManager.getInstance().setAcceptCookie(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         }
 
-        // Configure WebChromeClient with automatic camera & mic grant for WebRTC
+        // Configure WebChromeClient: Camera/Mic for WebRTC, File Chooser, and strict gesture-only popup control
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -71,11 +84,20 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                // Strictly block all popups, new windows, and Chrome launches from WebView
+                return false;
+            }
+
+            @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback,
                                              FileChooserParams fileChooserParams) {
+                if (MainActivity.this.filePathCallback != null) {
+                    MainActivity.this.filePathCallback.onReceiveValue(null);
+                }
                 MainActivity.this.filePathCallback = filePathCallback;
                 try {
-                    startActivityForResult(fileChooserParams.createIntent(), 1002);
+                    startActivityForResult(fileChooserParams.createIntent(), FILE_CHOOSER_REQUEST_CODE);
                     return true;
                 } catch (Exception e) {
                     MainActivity.this.filePathCallback = null;
@@ -84,43 +106,73 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Set WebViewClient: Keep app files inside WebView, open external ads in browser (Chrome)
+        // Set WebViewClient: Keep app internal, render banner sub-frames, block all Chrome/external launches
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request == null || request.getUrl() == null) {
+                    return false;
+                }
                 String url = request.getUrl().toString();
-                return handleUrl(url);
+                if (isInternalAppUrl(url)) {
+                    return false;
+                }
+
+                // Allow non-gesture sub-frame loads so the 320x50 banner renders inside its frame;
+                // block any tap navigation, redirects, or external Chrome launches.
+                if (!request.isForMainFrame() && !request.hasGesture()) {
+                    return false;
+                }
+                return true;
             }
 
             @SuppressWarnings("deprecation")
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return handleUrl(url);
-            }
-
-            private boolean handleUrl(String url) {
-                if (url == null) return false;
-                // If it's the app internal page or asset, keep in WebView
-                if (url.startsWith("file:///android_asset/")) {
+                if (isInternalAppUrl(url)) {
                     return false;
                 }
-                // External ads, redirect URLs or external links open safely in phone's default browser (Chrome)
-                // This prevents ads from hijacking the app screen or trapping the user!
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(intent);
-                } catch (Exception ignored) {
-                }
-                return true; // Prevents WebView from loading external ad full screen over the app
+                return true;
             }
         });
 
         // Request runtime permissions if required
         checkAndRequestPermissions();
 
-        // Load the self-contained HTML application from assets
+        // Load the self-contained HTML application directly from assets
         webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    private boolean isInternalAppUrl(String url) {
+        if (url == null) return true;
+        String lower = url.toLowerCase(Locale.ROOT);
+        return lower.startsWith("file:///android_asset/")
+            || lower.startsWith("about:blank")
+            || lower.startsWith("about:srcdoc")
+            || lower.startsWith("data:")
+            || lower.startsWith("blob:");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                String dataString = data.getDataString();
+                ClipData clipData = data.getClipData();
+                if (clipData != null) {
+                    results = new Uri[clipData.getItemCount()];
+                    for (int i = 0; i < clipData.getItemCount(); i++) {
+                        results[i] = clipData.getItemAt(i).getUri();
+                    }
+                } else if (dataString != null) {
+                    results = new Uri[]{Uri.parse(dataString)};
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
     }
 
     private void checkAndRequestPermissions() {
@@ -149,7 +201,6 @@ public class MainActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            // Re-evaluate permissions and reload if needed
             if (webView != null) {
                 webView.reload();
             }
@@ -158,8 +209,22 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "(function(){return typeof window.__vcpHandleBack==='function'?window.__vcpHandleBack():false;})()",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String value) {
+                        if (!"true".equals(value)) {
+                            if (webView != null && webView.canGoBack()) {
+                                webView.goBack();
+                            } else {
+                                MainActivity.super.onBackPressed();
+                            }
+                        }
+                    }
+                }
+            );
         } else {
             super.onBackPressed();
         }

@@ -194,19 +194,25 @@
     <div id="app" class="flex-1 min-h-0 flex flex-col overflow-hidden">
       <!-- Rendered dynamically by JS -->
     </div>
-    <!-- Persistent Real Adsterra 320x50 Banner Ad Slot -->
-    <div id="adsterra-banner-slot" class="w-full flex items-center justify-center bg-[#090314] border-t border-purple-500/20 py-1 flex-shrink-0">
-      <div style="width:320px;height:50px;overflow:hidden;">
-        <script>
-          atOptions = {
-            'key' : '9e54172d1d0747e0130707a952b75dcf',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false" src="https://bauval.org/22/9e54172d1d0747e0130707a952b75dcf"></script>
+    <!-- Persistent Real Adsterra 320x50 Banner Ad Slot (Visible only after login on approved screens, strictly non-clickable) -->
+    <div id="adsterra-banner-slot" class="hidden w-full flex items-center justify-center bg-[#090314] border-t border-purple-500/20 py-1 flex-shrink-0" style="min-height:58px;">
+      <div id="adsterra-banner-box" style="width:320px;height:50px;overflow:hidden;border-radius:6px;position:relative;background:#090314;">
+        <iframe
+          id="adsterra-banner-frame"
+          title="Advertisement"
+          tabindex="-1"
+          width="320"
+          height="50"
+          scrolling="no"
+          frameborder="0"
+          allow="autoplay"
+          sandbox="allow-scripts allow-same-origin"
+          referrerpolicy="no-referrer-when-downgrade"
+          style="width:320px;height:50px;min-width:320px;min-height:50px;border:0;overflow:hidden;display:block;background:#090314;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;"></iframe>
+        <div
+          id="adsterra-click-shield"
+          aria-hidden="true"
+          style="position:absolute;inset:0;width:320px;height:50px;z-index:20;background:transparent;cursor:default;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;"></div>
       </div>
     </div>
   </div>
@@ -2634,6 +2640,9 @@
     if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
     const liveBox = document.getElementById('live-comments-box');
     if (liveBox) liveBox.scrollTop = liveBox.scrollHeight;
+
+    // Enforce Login/Logout visibility rules and initialize Adsterra banner once dashboard is visible
+    syncAdBannerVisibility();
   }
 
   // Live 1-second countdown updater for Daily Check-in modal
@@ -3420,6 +3429,281 @@
       }
     }
   });
+
+  // Android Back Navigation Helper
+  window.__vcpHandleBack = () => {
+    const modal = document.getElementById('modal-root');
+    if (modal && !modal.classList.contains('hidden')) {
+      closeModal();
+      return true;
+    }
+    if (UI.activeCall) {
+      endVideoCall(false);
+      return true;
+    }
+    if (UI.isHostingLive) {
+      UI.isHostingLive = false;
+      UI.hostLiveGuest = null;
+      UI.hostIncomingJoinReq = null;
+      stopLocalCamera();
+      saveSessionState();
+      if (liveBotInterval) clearInterval(liveBotInterval);
+      render();
+      return true;
+    }
+    if (UI.activeLiveId) {
+      const stream = DB.liveStreams.find(s => s.id === UI.activeLiveId);
+      if (stream && stream.viewers > 0) stream.viewers -= 1;
+      UI.activeLiveId = null;
+      UI.viewerLiveCamJoined = false;
+      stopLocalCamera();
+      saveSessionState();
+      render();
+      return true;
+    }
+    if (UI.activeChatUserId) {
+      UI.activeChatUserId = null;
+      render();
+      return true;
+    }
+    if (DB.session.isAuthenticated && UI.tab !== 'explore') {
+      UI.tab = 'explore';
+      render();
+      return true;
+    }
+    return false;
+  };
+
+  // Adsterra 320x50 Banner Lifecycle Manager
+  // Rules: Hidden before login & on Login/Register screens; enabled after login on dashboard; cleared on logout; collapsed if no ad returned.
+  const ADSTERRA_ZONE_KEY = '9e54172d1d0747e0130707a952b75dcf';
+  const ADSTERRA_PRIMARY_URL = 'https://bauval.org/22/' + ADSTERRA_ZONE_KEY;
+  const ADSTERRA_FALLBACK_URL = 'https://www.highperformanceformat.com/' + ADSTERRA_ZONE_KEY + '/invoke.js';
+
+  const AdBannerState = {
+    sessionUserId: null,
+    isLoading: false,
+    isRendered: false,
+    failed: false,
+    fallbackTried: false,
+    observer: null,
+    timeoutId: null,
+    pollId: null
+  };
+
+  function clearAdBannerTimers() {
+    if (AdBannerState.timeoutId) {
+      clearTimeout(AdBannerState.timeoutId);
+      AdBannerState.timeoutId = null;
+    }
+    if (AdBannerState.pollId) {
+      clearInterval(AdBannerState.pollId);
+      AdBannerState.pollId = null;
+    }
+    if (AdBannerState.observer) {
+      try { AdBannerState.observer.disconnect(); } catch (e) {}
+      AdBannerState.observer = null;
+    }
+  }
+
+  function disableAndHideAdBanner(reason) {
+    clearAdBannerTimers();
+    const slot = document.getElementById('adsterra-banner-slot');
+    const adFrame = document.getElementById('adsterra-banner-frame');
+    if (slot) slot.classList.add('hidden');
+    if (adFrame) {
+      adFrame.onload = null;
+      try { adFrame.removeAttribute('srcdoc'); } catch (e) {}
+      try { adFrame.src = 'about:blank'; } catch (e) {}
+      delete adFrame.dataset.loaded;
+    }
+    AdBannerState.sessionUserId = null;
+    AdBannerState.isLoading = false;
+    AdBannerState.isRendered = false;
+    AdBannerState.failed = false;
+    AdBannerState.fallbackTried = false;
+    if (reason) console.info('[Adsterra]', reason);
+  }
+
+  function buildAdFrameHtml(scriptSrc) {
+    return '<!doctype html><html><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<style>html,body,body *{pointer-events:none !important;user-select:none !important;-webkit-user-select:none !important;-webkit-touch-callout:none !important;cursor:default !important;}html,body{margin:0;padding:0;width:320px;height:50px;overflow:hidden;background:#090314;display:flex;align-items:center;justify-content:center;}</style>' +
+      '<script>' +
+      'window.open=function(){return null;};' +
+      '["click","dblclick","auxclick","contextmenu","mousedown","mouseup","touchstart","touchend","pointerdown","pointerup","submit"].forEach(function(ev){' +
+      'window.addEventListener(ev,function(e){if(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}return false;},true);' +
+      '});' +
+      'window.__vcpAdScriptLoaded=function(src){try{window.parent&&window.parent.__vcpOnAdScriptEvent&&window.parent.__vcpOnAdScriptEvent("loaded",src);}catch(e){}};' +
+      'window.__vcpAdScriptError=function(src){try{window.parent&&window.parent.__vcpOnAdScriptEvent&&window.parent.__vcpOnAdScriptEvent("error",src);}catch(e){}};' +
+      'window.atOptions={"key":"' + ADSTERRA_ZONE_KEY + '","format":"iframe","height":50,"width":320,"params":{}};' +
+      '</scr' + 'ipt></head><body>' +
+      '<script type="text/javascript" data-cfasync="false" src="' + scriptSrc + '" onload="window.__vcpAdScriptLoaded(\'' + scriptSrc + '\')" onerror="window.__vcpAdScriptError(\'' + scriptSrc + '\')"></scr' + 'ipt>' +
+      '</body></html>';
+  }
+
+  // Strictly absorb all clicks/taps/long-presses on the 320x50 banner slot
+  (function initAdBannerClickShield() {
+    const slot = document.getElementById('adsterra-banner-slot');
+    if (!slot || slot.dataset.shieldBound === '1') return;
+    slot.dataset.shieldBound = '1';
+    const blockEvent = (e) => {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
+      return false;
+    };
+    ['click', 'dblclick', 'auxclick', 'contextmenu', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'pointerdown', 'pointerup'].forEach((evt) => {
+      slot.addEventListener(evt, blockEvent, true);
+    });
+  })();
+
+  function detectRenderedAdCreative(adFrame) {
+    try {
+      const doc = adFrame.contentDocument || (adFrame.contentWindow && adFrame.contentWindow.document);
+      if (!doc || !doc.body) return false;
+      const children = Array.from(doc.body.querySelectorAll('iframe, img, a, canvas, video, svg, ins, div'));
+      for (const el of children) {
+        if (el.tagName === 'IFRAME' || el.tagName === 'IMG' || el.tagName === 'CANVAS' || el.tagName === 'VIDEO') {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 || r.height > 0 || el.getAttribute('src') || el.getAttribute('srcdoc')) {
+            return true;
+          }
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.width >= 100 && rect.height >= 20) return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function monitorAdFrameRender(adFrame) {
+    clearAdBannerTimers();
+    const checkNow = () => {
+      if (!DB.session.isAuthenticated) return;
+      if (detectRenderedAdCreative(adFrame)) {
+        AdBannerState.isLoading = false;
+        AdBannerState.isRendered = true;
+        AdBannerState.failed = false;
+        clearAdBannerTimers();
+        console.info('[Adsterra] 320x50 banner creative rendered cleanly inside sandboxed container.');
+      }
+    };
+
+    adFrame.onload = () => {
+      checkNow();
+      try {
+        const doc = adFrame.contentDocument;
+        if (doc && doc.body && typeof MutationObserver !== 'undefined') {
+          AdBannerState.observer = new MutationObserver(() => checkNow());
+          AdBannerState.observer.observe(doc.body, { childList: true, subtree: true, attributes: true });
+        }
+      } catch (e) {}
+    };
+
+    AdBannerState.pollId = setInterval(() => {
+      if (!DB.session.isAuthenticated || AdBannerState.isRendered) {
+        clearAdBannerTimers();
+        return;
+      }
+      checkNow();
+    }, 1000);
+
+    AdBannerState.timeoutId = setTimeout(() => {
+      if (!DB.session.isAuthenticated || AdBannerState.isRendered) return;
+      if (detectRenderedAdCreative(adFrame)) {
+        AdBannerState.isLoading = false;
+        AdBannerState.isRendered = true;
+        clearAdBannerTimers();
+        return;
+      }
+      console.warn('[Adsterra] No banner creative returned within timeout — hiding empty banner container.');
+      AdBannerState.isLoading = false;
+      AdBannerState.failed = true;
+      clearAdBannerTimers();
+      const slot = document.getElementById('adsterra-banner-slot');
+      if (slot) slot.classList.add('hidden');
+    }, 8000);
+  }
+
+  window.__vcpOnAdScriptEvent = (eventType, sourceUrl) => {
+    if (eventType === 'loaded') {
+      console.info('[Adsterra] Official banner script loaded:', sourceUrl);
+    } else if (eventType === 'error') {
+      console.warn('[Adsterra] Script failed to load:', sourceUrl);
+      if (sourceUrl === ADSTERRA_PRIMARY_URL && !AdBannerState.fallbackTried && DB.session.isAuthenticated) {
+        AdBannerState.fallbackTried = true;
+        const adFrame = document.getElementById('adsterra-banner-frame');
+        if (adFrame) {
+          console.info('[Adsterra] Attempting fallback official endpoint:', ADSTERRA_FALLBACK_URL);
+          monitorAdFrameRender(adFrame);
+          adFrame.srcdoc = buildAdFrameHtml(ADSTERRA_FALLBACK_URL);
+        }
+      } else {
+        AdBannerState.isLoading = false;
+        AdBannerState.failed = true;
+        clearAdBannerTimers();
+        const slot = document.getElementById('adsterra-banner-slot');
+        if (slot) slot.classList.add('hidden');
+        console.warn('[Adsterra] All banner endpoints failed (network/adblocker) — banner slot hidden.');
+      }
+    }
+  };
+
+  function syncAdBannerVisibility() {
+    const slot = document.getElementById('adsterra-banner-slot');
+    const adFrame = document.getElementById('adsterra-banner-frame');
+    if (!slot || !adFrame) return;
+
+    // Rule: No ads on Login, Registration, or before authentication / after logout
+    if (!DB.session || !DB.session.isAuthenticated) {
+      if (AdBannerState.sessionUserId || !slot.classList.contains('hidden')) {
+        disableAndHideAdBanner('User not authenticated — banner ads disabled.');
+      }
+      return;
+    }
+
+    // Rule: If already failed/empty in this session, keep hidden without looping
+    if (AdBannerState.failed && AdBannerState.sessionUserId === DB.session.userId) {
+      slot.classList.add('hidden');
+      return;
+    }
+
+    // Unhide slot so 320x50 layout bounds are measurable before Adsterra runs
+    slot.classList.remove('hidden');
+
+    // Avoid duplicate initialization for the same active login session
+    if (AdBannerState.sessionUserId === DB.session.userId && (AdBannerState.isLoading || AdBannerState.isRendered)) {
+      return;
+    }
+
+    // Wait for visible layout frame after dashboard renders
+    requestAnimationFrame(() => {
+      if (!DB.session || !DB.session.isAuthenticated) return;
+      if (slot.offsetWidth === 0 || slot.offsetHeight === 0) {
+        console.warn('[Adsterra] Banner container not visible yet — skipping duplicate init.');
+        return;
+      }
+      if (AdBannerState.sessionUserId === DB.session.userId && (AdBannerState.isLoading || AdBannerState.isRendered)) {
+        return;
+      }
+
+      AdBannerState.sessionUserId = DB.session.userId;
+      AdBannerState.isLoading = true;
+      AdBannerState.isRendered = false;
+      AdBannerState.failed = false;
+      AdBannerState.fallbackTried = false;
+      adFrame.dataset.loaded = '1';
+
+      console.info('[Adsterra] Initializing 320x50 banner for authenticated user:', DB.session.userId);
+      monitorAdFrameRender(adFrame);
+      adFrame.srcdoc = buildAdFrameHtml(ADSTERRA_PRIMARY_URL);
+    });
+  }
 
   // Boot app (restore active call/live state if browser resumed after OS camera permission dialog)
   restoreSessionState();
