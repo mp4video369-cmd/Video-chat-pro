@@ -1,10 +1,10 @@
-# 📱 VIDEO CALL PRO — Android APK & Source Repository
+# 📱 VibeCall Pro — Android APK & Source Repository
 
 [![Build Android APK](https://img.shields.io/badge/GitHub_Actions-Automated_APK_Build-22c55e?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/build-apk.yml)
 [![Platform](https://img.shields.io/badge/Platform-Android_8.0+-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://www.android.com/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-8b5cf6?style=for-the-badge)](LICENSE)
 
-> **VIDEO CALL PRO — Connect. Talk. Live.**  
+> **VibeCall Pro — Connect. Talk. Live.**  
 > A high-performance, real-time video calling, live streaming, and interactive chat application packaged into a native Android APK with full hardware camera and microphone integration.
 
 ---
@@ -129,7 +129,7 @@ git init
 
 # 2. Add all source and packaging files
 git add .
-git commit -m "feat: Initial commit of VIDEO CALL PRO and Android APK packaging"
+git commit -m "feat: Initial commit of VibeCall Pro and Android APK packaging"
 
 # 3. Create a new repository on GitHub (e.g. video-call-pro)
 

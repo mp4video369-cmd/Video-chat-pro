@@ -1,6 +1,6 @@
 {
   "appId": "com.videocallpro.app",
-  "appName": "VIDEO CALL PRO",
+  "appName": "VibeCall Pro",
   "webDir": "android/app/src/main/assets/www",
   "bundledWebRuntime": false,
   "server": {

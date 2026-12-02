@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VIDEO CALL PRO — Connect. Talk. Live.</title>
+  <title>VibeCall Pro — Connect. Talk. Live.</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -187,6 +187,110 @@
     .eq-3 { animation: eqBar 0.8s infinite ease-in-out 0.3s; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Strict Offline Lock Overlay (pure CSS — works even when offline before CDN scripts load) */
+    body.vcp-is-offline .app-shell,
+    body.vcp-is-offline #modal-root,
+    body.vcp-is-offline #toast-container,
+    body.vcp-is-offline #gift-fx-layer {
+      pointer-events: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      filter: blur(6px);
+    }
+    #offline-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1f0a45 0%, #090314 55%, #05020b 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    #offline-lock-overlay.is-visible {
+      display: flex;
+    }
+    .vcp-offline-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, rgba(46, 16, 101, 0.92), rgba(18, 6, 38, 0.97));
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      border-radius: 26px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(139, 92, 246, 0.25);
+    }
+    .vcp-offline-brand {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 999px;
+      padding: 5px 14px;
+      margin-bottom: 18px;
+    }
+    .vcp-offline-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(139, 92, 246, 0.28));
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f472b6;
+    }
+    .vcp-offline-title {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .vcp-offline-msg {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #e9d5ff;
+      font-weight: 500;
+    }
+    .vcp-offline-status {
+      font-size: 12px;
+      color: #c4b5fd;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 18px;
+    }
+    .vcp-offline-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #1f0a00;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .vcp-offline-btn:active {
+      transform: scale(0.98);
+    }
+    .vcp-offline-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
   </style>
 </head>
 <body>
@@ -225,6 +329,28 @@
 
   <!-- Full-Screen Gift Animation Layer -->
   <div id="gift-fx-layer" class="fixed inset-0 z-[95] pointer-events-none hidden items-center justify-center overflow-hidden"></div>
+
+  <!-- Strict No-Internet Lock Screen (Blocks all features when offline; auto-unlocks on reconnect) -->
+  <div id="offline-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="vcp-offline-title" aria-describedby="vcp-offline-msg">
+    <div class="vcp-offline-card">
+      <div class="vcp-offline-brand">VibeCall Pro</div>
+      <div class="vcp-offline-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="2" y1="2" x2="22" y2="22"></line>
+          <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+          <path d="M2 8.82a15 15 0 0 1 4.17-2.65"></path>
+          <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"></path>
+          <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"></path>
+          <path d="M5 13a10 10 0 0 1 5.24-2.76"></path>
+          <circle cx="12" cy="20" r="1" fill="currentColor"></circle>
+        </svg>
+      </div>
+      <h2 id="vcp-offline-title" class="vcp-offline-title">No Internet Connection</h2>
+      <p id="vcp-offline-msg" class="vcp-offline-msg">No Internet Connection. Please connect to the internet to use VibeCall Pro.</p>
+      <div id="offline-lock-status" class="vcp-offline-status">Turn on Mobile Data or Wi-Fi. VibeCall Pro will resume automatically once connected.</div>
+      <button id="offline-retry-btn" type="button" class="vcp-offline-btn">Retry Connection</button>
+    </div>
+  </div>
 
 <script>
 (() => {
@@ -459,7 +585,7 @@
       ],
       chats: {
         'u_priya': [
-          { id: 'm1', sender: 'u_priya', type: 'text', text: 'Hey! Loved connecting with you on VIDEO CALL PRO 💜', time: '09:14', status: 'read' },
+          { id: 'm1', sender: 'u_priya', type: 'text', text: 'Hey! Loved connecting with you on VibeCall Pro 💜', time: '09:14', status: 'read' },
           { id: 'm2', sender: 'u_priya', type: 'text', text: 'Free for a quick video call later?', time: '09:16', status: 'read' }
         ],
         'u_sweet': [
@@ -472,7 +598,7 @@
       unreadChats: { 'u_priya': 2, 'u_sweet': 1, 'u_riya': 1 },
       calls: [],
       notifications: [
-        { id: 'n1', type: 'bonus', title: '50,000 Free Diamonds Credited!', body: 'Your one-time VIDEO CALL PRO signup bonus is ready upon registration.', time: 'Just now', read: false },
+        { id: 'n1', type: 'bonus', title: '50,000 Free Diamonds Credited!', body: 'Your one-time VibeCall Pro signup bonus is ready upon registration.', time: 'Just now', read: false },
         { id: 'n3', type: 'live', title: 'Sweet Angel is LIVE now!', body: 'Midnight Acoustic Jam & VIP Q&A 🎤', time: '12m ago', read: false },
         { id: 'n4', type: 'reward', title: 'Daily Check-in Available', body: 'Claim Day 1 reward: 500 free diamonds!', time: 'Just now', read: false }
       ],
@@ -690,7 +816,7 @@
       vcId: 'VCPro00000',
       avatar: DEFAULT_USER_AVATAR,
       cover: '',
-      bio: 'New member on VIDEO CALL PRO!',
+      bio: 'New member on VibeCall Pro!',
       age: 21,
       country: 'India',
       city: 'Mumbai',
@@ -823,7 +949,7 @@
       <div class="flex-1 flex flex-col justify-between p-6 overflow-y-auto">
         <div class="pt-6 text-center">
           <div class="flex justify-center mb-3">${renderBrandLogo('lg')}</div>
-          <h1 class="text-2xl font-black tracking-tight">VIDEO CALL <span class="text-amber-400">PRO</span></h1>
+          <h1 class="text-2xl font-black tracking-tight">VibeCall <span class="text-amber-400">Pro</span></h1>
           <p class="text-xs text-purple-200/80 tracking-widest uppercase mt-1">Connect. Talk. Live.</p>
           <div class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-900/60 border border-pink-400/40 text-xs font-semibold text-amber-300">
             <span>💎</span> New Accounts Get 50,000 Free Diamonds One-Time
@@ -846,7 +972,7 @@
                 <label class="text-[11px] text-purple-300 font-semibold">Password</label>
                 <input id="auth-pass" type="password" placeholder="Enter your password" value="" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-purple-500/35 text-sm text-white focus:outline-none focus:border-pink-400" />
               </div>
-              <button data-action="auth-login" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-sm">Sign In to VIDEO CALL PRO</button>
+              <button data-action="auth-login" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-sm">Sign In to VibeCall Pro</button>
               <button data-action="auth-tab" data-mode="reset" class="w-full text-center text-xs text-pink-300 hover:underline pt-1.5">Forgot Password? Reset via Email Link</button>
             </div>
           ` : UI.authMode === 'register' ? `
@@ -918,15 +1044,15 @@
                     <span>📧 Email Notification Sent</span>
                     <span>Just now</span>
                   </div>
-                  <div class="text-xs font-black text-white">From: VIDEO CALL PRO &lt;noreply@videocallpro.app&gt;</div>
+                  <div class="text-xs font-black text-white">From: VibeCall Pro &lt;noreply@vibecallpro.app&gt;</div>
                   <div class="text-[11px] text-purple-200">To: <strong class="text-amber-300">${escapeHtml(UI.resetTargetEmail)}</strong></div>
                   <div class="p-2.5 rounded-xl bg-black/50 border border-purple-500/30 text-[11px] text-purple-100 leading-relaxed">
-                    Tap the secure verification link below to change your VIDEO CALL PRO password:
+                    Tap the secure verification link below to change your VibeCall Pro password:
                   </div>
                   <button data-action="open-reset-link" class="w-full py-2.5 rounded-xl gold-btn font-black text-xs">
                     🔗 Click Here to Reset Password
                   </button>
-                  <div class="text-[9px] text-purple-300/80 truncate">Link: https://videocallpro.app/reset?token=${escapeHtml(UI.resetToken)}</div>
+                  <div class="text-[9px] text-purple-300/80 truncate">Link: https://vibecallpro.app/reset?token=${escapeHtml(UI.resetToken)}</div>
                 </div>
               ` : `
                 <div class="text-center">
@@ -967,7 +1093,7 @@
           ${renderBrandLogo('sm')}
           <div class="min-w-0">
             <div class="font-black text-[15px] leading-tight tracking-tight truncate">
-              VIDEO CALL <span class="text-amber-400">PRO</span>
+              VibeCall <span class="text-amber-400">Pro</span>
             </div>
             <div class="text-[10px] text-purple-200/75 tracking-wide">Connect. Talk. Live.</div>
           </div>
@@ -1819,7 +1945,7 @@
               ${me.vip ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold">👑 VIP</span>' : ''}
             </div>
             <div class="text-xs text-purple-300">@${escapeHtml(me.username)} • ID: ${escapeHtml(me.vcId)} • ${escapeHtml(me.city)}, ${escapeHtml(me.country)}</div>
-            <p class="text-xs text-purple-100/90 mt-2 leading-relaxed">${escapeHtml(me.bio || 'New member on VIDEO CALL PRO!')}</p>
+            <p class="text-xs text-purple-100/90 mt-2 leading-relaxed">${escapeHtml(me.bio || 'New member on VibeCall Pro!')}</p>
           </div>
 
           <!-- Social Stats -->
@@ -2228,7 +2354,7 @@
       <div class="w-full max-w-[430px] max-h-[88vh] bg-[#0e0520] border border-indigo-400/50 rounded-3xl overflow-hidden flex flex-col shadow-2xl">
         <div class="p-3.5 bg-gradient-to-r from-indigo-950 via-purple-950 to-fuchsia-950 flex items-center justify-between border-b border-indigo-400/30">
           <div>
-            <h3 class="font-black text-sm text-indigo-200">⚙️ VIDEO CALL PRO — Admin Panel</h3>
+            <h3 class="font-black text-sm text-indigo-200">⚙️ VibeCall Pro — Admin Panel</h3>
             <p class="text-[10px] text-purple-300">Live Config • Zero-Downtime Economy Updates</p>
           </div>
           <button data-action="close-modal" class="w-7 h-7 rounded-full bg-black/40 text-white text-xs">✕</button>
@@ -2508,6 +2634,7 @@
 
     if (callTimerInterval) clearInterval(callTimerInterval);
     callTimerInterval = setInterval(() => {
+      if (typeof AppConnectivity !== 'undefined' && !AppConnectivity.online) return;
       if (UI.activeCall && UI.activeCall.state === 'connected') {
         UI.activeCall.durationSec += 1;
         const durEl = document.getElementById('active-call-duration');
@@ -2576,6 +2703,7 @@
   }
 
   function tryStartLocalCamera() {
+    if (typeof AppConnectivity !== 'undefined' && !AppConnectivity.online) return;
     if (UI.localStream) { attachActiveCameraStreams(); return; }
     if (UI.cameraRequestInFlight) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
@@ -2583,6 +2711,10 @@
     UI.cameraRequestInFlight = true;
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(stream => {
       UI.cameraRequestInFlight = false;
+      if (typeof AppConnectivity !== 'undefined' && !AppConnectivity.online) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        return;
+      }
       UI.localStream = stream;
       attachActiveCameraStreams();
     }).catch(() => {
@@ -2591,6 +2723,7 @@
   }
 
   document.addEventListener('visibilitychange', () => {
+    if (typeof AppConnectivity !== 'undefined' && !AppConnectivity.online) return;
     if (!document.hidden && (UI.activeCall || UI.isHostingLive || UI.viewerLiveCamJoined)) {
       if (UI.localStream) attachActiveCameraStreams();
       else tryStartLocalCamera();
@@ -2629,7 +2762,191 @@
     `;
   }
 
+  // =========================================================================
+  // 20B. MANDATORY INTERNET CONNECTIVITY GUARD (Strict Offline Lock)
+  // =========================================================================
+  function readSyncInternetState() {
+    try {
+      if (window.VibeCallAndroidNet && typeof window.VibeCallAndroidNet.isOnline === 'function') {
+        return Boolean(window.VibeCallAndroidNet.isOnline());
+      }
+    } catch (e) {}
+    return navigator.onLine !== false;
+  }
+
+  const AppConnectivity = {
+    online: readSyncInternetState(),
+    recheckIntervalId: null,
+    coldBootOffline: false,
+
+    setOverlayDom(isOnline, statusMessage) {
+      const overlay = document.getElementById('offline-lock-overlay');
+      const statusEl = document.getElementById('offline-lock-status');
+      const lockedNodes = [
+        document.querySelector('.app-shell'),
+        document.getElementById('modal-root'),
+        document.getElementById('gift-fx-layer')
+      ];
+
+      if (isOnline) {
+        document.body.classList.remove('vcp-is-offline');
+        if (overlay) overlay.classList.remove('is-visible');
+        lockedNodes.forEach((node) => {
+          if (node) node.removeAttribute('inert');
+        });
+      } else {
+        document.body.classList.add('vcp-is-offline');
+        if (overlay) overlay.classList.add('is-visible');
+        if (statusEl && statusMessage) statusEl.textContent = statusMessage;
+        lockedNodes.forEach((node) => {
+          if (node) node.setAttribute('inert', '');
+        });
+      }
+    },
+
+    stopBrowserPolling() {
+      if (this.recheckIntervalId) {
+        clearInterval(this.recheckIntervalId);
+        this.recheckIntervalId = null;
+      }
+    },
+
+    startBrowserPolling() {
+      if (window.VibeCallAndroidNet) return; // Native Android ConnectivityManager pushes real-time events
+      if (this.recheckIntervalId) return;
+      this.recheckIntervalId = setInterval(() => {
+        if (!this.online) this.verifyConnection(false);
+      }, 4000);
+    },
+
+    applyState(nowOnline, reasonText) {
+      const wasOnline = this.online;
+      this.online = Boolean(nowOnline);
+
+      if (!this.online) {
+        if (typeof window.tailwind === 'undefined' || typeof window.lucide === 'undefined') {
+          this.coldBootOffline = true;
+        }
+        this.setOverlayDom(false, reasonText || 'Turn on Mobile Data or Wi-Fi. VibeCall Pro will resume automatically once connected.');
+        if (typeof disableAndHideAdBanner === 'function') {
+          disableAndHideAdBanner('Device offline — banner paused.');
+        }
+        stopLocalCamera();
+        this.startBrowserPolling();
+        return;
+      }
+
+      // Online restored!
+      this.stopBrowserPolling();
+      if (this.coldBootOffline || typeof window.tailwind === 'undefined' || typeof window.lucide === 'undefined') {
+        saveSessionState();
+        window.location.reload();
+        return;
+      }
+
+      this.setOverlayDom(true);
+      if (!wasOnline) {
+        render();
+        if (UI.activeCall || UI.isHostingLive || UI.viewerLiveCamJoined) {
+          tryStartLocalCamera();
+        }
+      }
+    },
+
+    async verifyConnection(manualTrigger = false) {
+      const btn = document.getElementById('offline-retry-btn');
+      const statusEl = document.getElementById('offline-lock-status');
+      if (manualTrigger) {
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Checking internet connection...';
+      }
+
+      let isReachable = false;
+      if (window.VibeCallAndroidNet && typeof window.VibeCallAndroidNet.isOnline === 'function') {
+        try {
+          isReachable = Boolean(window.VibeCallAndroidNet.isOnline());
+        } catch (e) {
+          isReachable = false;
+        }
+      } else if (navigator.onLine === false) {
+        isReachable = false;
+      } else {
+        try {
+          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+          const base = window.location.href.split('#')[0];
+          const sep = base.indexOf('?') >= 0 ? '&' : '?';
+          const resp = await fetch(base + sep + '_vcp_net=' + Date.now(), {
+            method: 'HEAD',
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined
+          });
+          if (timer) clearTimeout(timer);
+          isReachable = Boolean(resp && (resp.ok || resp.status < 500));
+        } catch (e) {
+          isReachable = false;
+        }
+      }
+
+      if (btn) btn.disabled = false;
+      this.applyState(
+        isReachable,
+        isReachable
+          ? ''
+          : 'Still offline. Connect to Wi-Fi or Mobile Data to unlock VibeCall Pro.'
+      );
+      return isReachable;
+    },
+
+    init() {
+      // Native Android ConnectivityManager push callback
+      window.__vcpOnConnectivityChange = (isOnline) => {
+        this.applyState(Boolean(isOnline));
+      };
+
+      // Standard Web online/offline & resume events
+      window.addEventListener('offline', () => {
+        this.applyState(false);
+      });
+      window.addEventListener('online', () => {
+        if (window.VibeCallAndroidNet) {
+          this.applyState(readSyncInternetState());
+        } else {
+          this.verifyConnection(false);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (!this.online) this.verifyConnection(false);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          if (window.VibeCallAndroidNet) {
+            this.applyState(readSyncInternetState());
+          } else if (navigator.onLine === false) {
+            this.applyState(false);
+          } else if (!this.online) {
+            this.verifyConnection(false);
+          }
+        }
+      });
+
+      const retryBtn = document.getElementById('offline-retry-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          this.verifyConnection(true);
+        });
+      }
+
+      // Enforce initial state immediately before any UI renders (zero flash)
+      this.applyState(readSyncInternetState());
+    }
+  };
+
   function render() {
+    if (!AppConnectivity.online) {
+      AppConnectivity.applyState(false);
+      return;
+    }
     const app = document.getElementById('app');
     app.innerHTML = renderMainApp();
     if (window.lucide) window.lucide.createIcons();
@@ -2648,6 +2965,7 @@
   // Live 1-second countdown updater for Daily Check-in modal
   if (countdownInterval) clearInterval(countdownInterval);
   countdownInterval = setInterval(() => {
+    if (!AppConnectivity.online) return;
     const el = document.getElementById('checkin-countdown');
     if (el) {
       const st = BackendAPI.canClaimDaily();
@@ -2656,10 +2974,24 @@
     }
   }, 1000);
 
+  // Capture-phase offline interaction shield — blocks ALL taps, inputs, submits outside #offline-lock-overlay
+  ['click', 'input', 'change', 'keydown', 'submit', 'touchstart', 'pointerdown'].forEach((evtName) => {
+    document.addEventListener(evtName, (e) => {
+      if (AppConnectivity.online) return;
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('#offline-lock-overlay')) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    }, true);
+  });
+
   // =========================================================================
   // 22. GLOBAL EVENT DELEGATION (Zero Dead Controls)
   // =========================================================================
   document.addEventListener('click', (e) => {
+    if (!AppConnectivity.online) return;
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     if (btn.tagName === 'BUTTON' || btn.tagName === 'A') e.preventDefault();
@@ -2746,7 +3078,7 @@
       const age = parseInt(document.getElementById('reg-age')?.value || '18', 10);
       const country = (document.getElementById('reg-country')?.value || 'India').trim();
       if (!username || !name || !email) { showToast('Please fill in username, name, and email.', 'warn'); return; }
-      if (age < 18) { showToast('You must be at least 18 years old to join VIDEO CALL PRO.', 'error'); return; }
+      if (age < 18) { showToast('You must be at least 18 years old to join VibeCall Pro.', 'error'); return; }
       if (DB.registeredAccounts[email]) {
         UI.authPrefillEmail = email;
         UI.authDuplicateMsg = 'इस ईमेल से पहले से ही अकाउंट बना है — कृपया Sign In करें। (Account already exists with this email. Please Sign In.)';
@@ -2763,7 +3095,7 @@
         id: newId, email, phone: '', username, displayName: name, password: regPass,
         vcId: 'VCPro' + Math.floor(10000 + Math.random() * 89999),
         avatar: chosenAvatar, cover: '',
-        bio: 'New member on VIDEO CALL PRO!', age, country, city: country,
+        bio: 'New member on VibeCall Pro!', age, country, city: country,
         vip: false, verified: false, signupBonusCredited: true, status: 'active',
         followersCount: 0, followingCount: 0, followersList: [], diamondsEarned: 0,
         privacy: { showOnline: true, allowLiveCalls: true, soundEffects: true, emailNotifications: true }
@@ -2836,7 +3168,7 @@
       UI.authPrefillEmail = UI.resetTargetEmail;
       UI.resetStep = 'request';
       UI.authMode = 'login';
-      pushNotification('security', '✅ Password Changed Successfully', `Your VIDEO CALL PRO password for ${UI.resetTargetEmail} was updated.`);
+      pushNotification('security', '✅ Password Changed Successfully', `Your VibeCall Pro password for ${UI.resetTargetEmail} was updated.`);
       showToast('Password updated! Sign in with your new password.', 'success');
       render();
     } else if (act === 'logout') {
@@ -3092,9 +3424,10 @@
       if (liveBotInterval) clearInterval(liveBotInterval);
       liveBotInterval = setInterval(() => {
         if (!UI.isHostingLive) { clearInterval(liveBotInterval); return; }
+        if (!AppConnectivity.online) return;
         UI.hostLiveViewers += Math.floor(Math.random() * 4);
         UI.hostLiveLikes += Math.floor(Math.random() * 8);
-        const samples = ['Looking awesome! 🔥', 'Hello host! 👋', 'Love VIDEO CALL PRO 💜', 'Can I join live video call?'];
+        const samples = ['Looking awesome! 🔥', 'Hello host! 👋', 'Love VibeCall Pro 💜', 'Can I join live video call?'];
         const nextC = { user: 'Viewer_' + Math.floor(100 + Math.random()*900), text: samples[Math.floor(Math.random()*samples.length)] };
         UI.hostLiveComments.push(nextC);
         const vEl = document.getElementById('host-live-viewers-count');
@@ -3218,7 +3551,7 @@
       });
       saveDB();
       closeModal();
-      showToast('Report submitted to VIDEO CALL PRO moderation team.', 'success');
+      showToast('Report submitted to VibeCall Pro moderation team.', 'success');
     } else if (act === 'block-user') {
       const uid = btn.dataset.uid;
       if (!DB.blockedUserIds.includes(uid)) DB.blockedUserIds.push(uid);
@@ -3277,7 +3610,7 @@
     } else if (act === 'admin-send-broadcast') {
       const txt = (document.getElementById('admin-broadcast-text')?.value || '').trim();
       if (!txt) return;
-      pushNotification('system', '📢 VIDEO CALL PRO System Notice', txt);
+      pushNotification('system', '📢 VibeCall Pro System Notice', txt);
       showToast('System notification broadcast to all users!', 'success');
       openAdminPanelModal();
       render();
@@ -3432,6 +3765,7 @@
 
   // Android Back Navigation Helper
   window.__vcpHandleBack = () => {
+    if (!AppConnectivity.online) return false;
     const modal = document.getElementById('modal-root');
     if (modal && !modal.classList.contains('hidden')) {
       closeModal();
@@ -3659,10 +3993,10 @@
     const adFrame = document.getElementById('adsterra-banner-frame');
     if (!slot || !adFrame) return;
 
-    // Rule: No ads on Login, Registration, or before authentication / after logout
-    if (!DB.session || !DB.session.isAuthenticated) {
+    // Rule: No ads when offline, before login, or on Login/Register screens
+    if (!AppConnectivity.online || !DB.session || !DB.session.isAuthenticated) {
       if (AdBannerState.sessionUserId || !slot.classList.contains('hidden')) {
-        disableAndHideAdBanner('User not authenticated — banner ads disabled.');
+        disableAndHideAdBanner(!AppConnectivity.online ? 'Device offline — banner ads disabled.' : 'User not authenticated — banner ads disabled.');
       }
       return;
     }
@@ -3683,7 +4017,7 @@
 
     // Wait for visible layout frame after dashboard renders
     requestAnimationFrame(() => {
-      if (!DB.session || !DB.session.isAuthenticated) return;
+      if (!AppConnectivity.online || !DB.session || !DB.session.isAuthenticated) return;
       if (slot.offsetWidth === 0 || slot.offsetHeight === 0) {
         console.warn('[Adsterra] Banner container not visible yet — skipping duplicate init.');
         return;
@@ -3705,21 +4039,25 @@
     });
   }
 
-  // Boot app (restore active call/live state if browser resumed after OS camera permission dialog)
+  // Boot app (enforce strict connectivity check BEFORE rendering any UI; restore state once online)
   restoreSessionState();
-  render();
-  if (UI.activeCall || UI.isHostingLive || UI.viewerLiveCamJoined) {
-    if (UI.activeCall && UI.activeCall.state === 'connected') {
-      if (callTimerInterval) clearInterval(callTimerInterval);
-      callTimerInterval = setInterval(() => {
-        if (UI.activeCall && UI.activeCall.state === 'connected') {
-          UI.activeCall.durationSec += 1;
-          const durEl = document.getElementById('active-call-duration');
-          if (durEl) durEl.textContent = `Connected • ${formatDuration(UI.activeCall.durationSec)}`;
-        }
-      }, 1000);
+  AppConnectivity.init();
+  if (AppConnectivity.online) {
+    render();
+    if (UI.activeCall || UI.isHostingLive || UI.viewerLiveCamJoined) {
+      if (UI.activeCall && UI.activeCall.state === 'connected') {
+        if (callTimerInterval) clearInterval(callTimerInterval);
+        callTimerInterval = setInterval(() => {
+          if (!AppConnectivity.online) return;
+          if (UI.activeCall && UI.activeCall.state === 'connected') {
+            UI.activeCall.durationSec += 1;
+            const durEl = document.getElementById('active-call-duration');
+            if (durEl) durEl.textContent = `Connected • ${formatDuration(UI.activeCall.durationSec)}`;
+          }
+        }, 1000);
+      }
+      tryStartLocalCamera();
     }
-    tryStartLocalCamera();
   }
 })();
 </script>

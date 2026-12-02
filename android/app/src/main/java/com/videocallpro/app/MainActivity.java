@@ -4,15 +4,20 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -32,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 1002;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -44,6 +51,14 @@ public class MainActivity extends AppCompatActivity {
         // Initialize WebView
         webView = new WebView(this);
         setContentView(webView);
+
+        // Expose synchronous Android connectivity bridge to JavaScript
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public boolean isOnline() {
+                return isInternetAvailable();
+            }
+        }, "VibeCallAndroidNet");
 
         // Configure modern WebSettings with strict popup/window blocking
         WebSettings settings = webView.getSettings();
@@ -71,7 +86,7 @@ public class MainActivity extends AppCompatActivity {
             CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
         }
 
-        // Configure WebChromeClient: Camera/Mic for WebRTC, File Chooser, and strict gesture-only popup control
+        // Configure WebChromeClient: Camera/Mic for WebRTC, File Chooser, and strict popup blocking
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -134,13 +149,96 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                notifyWebViewConnectivity();
+            }
         });
+
+        // Register real-time system network monitor
+        registerNetworkMonitor();
 
         // Request runtime permissions if required
         checkAndRequestPermissions();
 
         // Load the self-contained HTML application directly from assets
         webView.loadUrl("file:///android_asset/www/index.html");
+    }
+
+    private boolean isInternetAvailable() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Network activeNetwork = cm.getActiveNetwork();
+                if (activeNetwork == null) return false;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(activeNetwork);
+                if (caps == null) return false;
+                boolean hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                boolean hasValidated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                boolean hasTransport = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                    || caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                    || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                    || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
+                return hasInternet && hasValidated && hasTransport;
+            } else {
+                @SuppressWarnings("deprecation")
+                NetworkInfo info = cm.getActiveNetworkInfo();
+                @SuppressWarnings("deprecation")
+                boolean connected = info != null && info.isConnected();
+                return connected;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void registerNetworkMonitor() {
+        try {
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                networkCallback = new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onAvailable(@NonNull Network network) {
+                        notifyWebViewConnectivity();
+                    }
+
+                    @Override
+                    public void onLost(@NonNull Network network) {
+                        notifyWebViewConnectivity();
+                    }
+
+                    @Override
+                    public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities caps) {
+                        notifyWebViewConnectivity();
+                    }
+
+                    @Override
+                    public void onUnavailable() {
+                        notifyWebViewConnectivity();
+                    }
+                };
+                connectivityManager.registerDefaultNetworkCallback(networkCallback);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void notifyWebViewConnectivity() {
+        final boolean online = isInternetAvailable();
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "if(typeof window.__vcpOnConnectivityChange==='function'){window.__vcpOnConnectivityChange(" + online + ");}",
+                        null
+                    );
+                }
+            }
+        });
     }
 
     private boolean isInternalAppUrl(String url) {
@@ -236,6 +334,7 @@ public class MainActivity extends AppCompatActivity {
         if (webView != null) {
             webView.onResume();
         }
+        notifyWebViewConnectivity();
     }
 
     @Override
@@ -248,6 +347,12 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (connectivityManager != null && networkCallback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            } catch (Exception ignored) {
+            }
+        }
         if (webView != null) {
             webView.destroy();
         }
