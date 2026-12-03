@@ -34,6 +34,7 @@
 
 This APK is configured to meet all Indus Appstore developer requirements:
 - **Package ID:** `com.vibecallpro.abb.app` (Clean release ID, no `.debug` suffix)
+- **App Icon:** Official high-resolution VibeCall Pro launcher icons (`mipmap-mdpi` to `mipmap-xxxhdpi` + `mipmap-anydpi-v26` adaptive icon + `android/store-assets/indus-store-icon-512.png` 1:1 store listing icon)
 - **Debuggable Status:** `android:debuggable="false"` (Enforced in release build)
 - **Signature Schemes:** Both **APK Signature Scheme v1 (JAR)** and **v2 (Full APK Signature)** are enabled
 - **Target SDK:** 34 (Android 14) / Min SDK: 24 (Android 7.0+)
@@ -104,11 +105,22 @@ This repository includes a fully configured automated build pipeline (`.github/w
 │           │       └── index.html # Complete self-contained HTML application source
 │           ├── java/com/vibecallpro/abb/app/
 │           │   └── MainActivity.java # WebView with WebRTC & camera permission handlers
-│           └── res/
-│               └── values/
-│                   ├── strings.xml
-│                   ├── colors.xml
-│                   └── styles.xml
+│   │       └── res/
+│   │           ├── drawable/
+│   │           │   └── ic_launcher_background.xml
+│   │           ├── mipmap-anydpi-v26/
+│   │           │   ├── ic_launcher.xml
+│   │           │   └── ic_launcher_round.xml
+│   │           ├── mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/
+│   │           │   ├── ic_launcher.png
+│   │           │   ├── ic_launcher_round.png
+│   │           │   └── ic_launcher_foreground.png
+│   │           └── values/
+│   │               ├── strings.xml
+│   │               ├── colors.xml
+│   │               └── styles.xml
+│   └── store-assets/
+│       └── indus-store-icon-512.png # 512x512 Indus Appstore upload icon matching APK icon 1:1
 ├── capacitor.config.json          # Capacitor packaging configuration
 ├── public/
 │   └── app.html                   # HTML source file for web preview

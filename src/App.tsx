@@ -175,9 +175,9 @@ dependencies {
 
     <application
         android:allowBackup="true"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@android:drawable/sym_def_app_icon"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.VideoCallPro"
         android:hardwareAccelerated="true"
@@ -587,6 +587,57 @@ public class MainActivity extends AppCompatActivity {
 </resources>
 `);
 
+      zip.file('android/app/src/main/res/drawable/ic_launcher_background.xml', `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="50"
+                android:gradientRadius="72"
+                android:type="radial">
+                <item android:color="#3B0B78" android:offset="0.0" />
+                <item android:color="#190536" android:offset="0.58" />
+                <item android:color="#080212" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
+`);
+
+      zip.file('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml', `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+`);
+      zip.file('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml', `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+`);
+
+      const iconDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'];
+      const iconVariants = ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'];
+      for (const density of iconDensities) {
+        for (const variant of iconVariants) {
+          const iconResp = await fetch(`/assets/icons/mipmap-${density}-${variant}`);
+          if (iconResp.ok) {
+            zip.file(`android/app/src/main/res/mipmap-${density}/${variant}`, await iconResp.arrayBuffer());
+          }
+        }
+      }
+      const storeIconResp = await fetch('/assets/icons/indus-store-icon-512.png');
+      if (storeIconResp.ok) {
+        zip.file('android/store-assets/indus-store-icon-512.png', await storeIconResp.arrayBuffer());
+      }
+
       zip.file('capacitor.config.json', JSON.stringify({
         appId: "com.vibecallpro.abb.app",
         appName: "VibeCall Pro",
@@ -722,7 +773,8 @@ jobs:
 
     <application
         android:allowBackup="true"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:theme="@style/Theme.VideoCallPro"
         android:hardwareAccelerated="true"
