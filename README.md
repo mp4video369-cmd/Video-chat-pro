@@ -33,7 +33,7 @@
 ## 🏬 Indus Appstore & Production Release Specifications
 
 This APK is configured to meet all Indus Appstore developer requirements:
-- **Package ID:** `com.videocallpro.app` (Clean release ID, no `.debug` suffix)
+- **Package ID:** `com.vibecallpro.abb.app` (Clean release ID, no `.debug` suffix)
 - **Debuggable Status:** `android:debuggable="false"` (Enforced in release build)
 - **Signature Schemes:** Both **APK Signature Scheme v1 (JAR)** and **v2 (Full APK Signature)** are enabled
 - **Target SDK:** 34 (Android 14) / Min SDK: 24 (Android 7.0+)
@@ -102,7 +102,7 @@ This repository includes a fully configured automated build pipeline (`.github/w
 │           ├── assets/
 │           │   └── www/
 │           │       └── index.html # Complete self-contained HTML application source
-│           ├── java/com/videocallpro/app/
+│           ├── java/com/vibecallpro/abb/app/
 │           │   └── MainActivity.java # WebView with WebRTC & camera permission handlers
 │           └── res/
 │               └── values/

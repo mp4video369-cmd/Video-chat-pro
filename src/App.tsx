@@ -109,11 +109,11 @@ zipStorePath=wrapper/dists
 }
 
 android {
-    namespace 'com.videocallpro.app'
+    namespace 'com.vibecallpro.abb.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.videocallpro.app"
+        applicationId "com.vibecallpro.abb.app"
         minSdk 24
         targetSdk 34
         versionCode 1
@@ -184,7 +184,7 @@ dependencies {
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.vibecallpro.abb.app.MainActivity"
             android:exported="true"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:windowSoftInputMode="adjustResize">
@@ -198,7 +198,7 @@ dependencies {
 </manifest>
 `);
 
-      zip.file('android/app/src/main/java/com/videocallpro/app/MainActivity.java', `package com.videocallpro.app;
+      zip.file('android/app/src/main/java/com/vibecallpro/abb/app/MainActivity.java', `package com.vibecallpro.abb.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -588,7 +588,7 @@ public class MainActivity extends AppCompatActivity {
 `);
 
       zip.file('capacitor.config.json', JSON.stringify({
-        appId: "com.videocallpro.app",
+        appId: "com.vibecallpro.abb.app",
         appName: "VibeCall Pro",
         webDir: "android/app/src/main/assets/www",
         bundledWebRuntime: false,
@@ -729,7 +729,7 @@ jobs:
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.vibecallpro.abb.app.MainActivity"
             android:exported="true"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:windowSoftInputMode="adjustResize">
@@ -741,7 +741,7 @@ jobs:
     </application>
 </manifest>`,
 
-    'MainActivity.java': `package com.videocallpro.app;
+    'MainActivity.java': `package com.vibecallpro.abb.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -982,11 +982,11 @@ public class MainActivity extends AppCompatActivity {
 }
 
 android {
-    namespace 'com.videocallpro.app'
+    namespace 'com.vibecallpro.abb.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.videocallpro.app"
+        applicationId "com.vibecallpro.abb.app"
         minSdk 24
         targetSdk 34
         versionCode 1
@@ -1113,7 +1113,7 @@ jobs:
 
     'Indus-Appstore-Specs.md': `# Indus Appstore Production Release Specifications
 
-Package ID: com.videocallpro.app
+Package ID: com.vibecallpro.abb.app
 Build Mode: Release (Production)
 Debuggable: false (android:debuggable="false")
 Signing Scheme: v1 (JAR) & v2 (Full APK Signature)
@@ -1372,7 +1372,7 @@ Keystore Details:
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
                         <div className="p-2 rounded bg-black/40 border border-emerald-500/20">
                           <span className="text-slate-400 block">Package ID</span>
-                          <span className="font-mono font-semibold text-emerald-300">com.videocallpro.app</span>
+                          <span className="font-mono font-semibold text-emerald-300">com.vibecallpro.abb.app</span>
                         </div>
                         <div className="p-2 rounded bg-black/40 border border-emerald-500/20">
                           <span className="text-slate-400 block">Debuggable</span>

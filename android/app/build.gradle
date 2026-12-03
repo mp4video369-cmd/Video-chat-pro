@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.videocallpro.app'
+    namespace 'com.vibecallpro.abb.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.videocallpro.app"
+        applicationId "com.vibecallpro.abb.app"
         minSdk 24
         targetSdk 34
         versionCode 1

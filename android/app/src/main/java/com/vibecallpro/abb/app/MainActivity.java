@@ -1,4 +1,4 @@
-package com.videocallpro.app;
+package com.vibecallpro.abb.app;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
