@@ -1,5 +1,5 @@
 {
-  "appId": "com.vibecallpro.abb.app",
+  "appId": "com.vibecallpro.connect.live",
   "appName": "VibeCall Pro",
   "webDir": "android/app/src/main/assets/www",
   "bundledWebRuntime": false,

@@ -847,7 +847,7 @@
         {
           id: 'u_sweet', username: 'sweet_angel', displayName: 'Sweet Angel', emoji: '✨',
           age: 24, country: 'India', city: 'Delhi', flag: '🇮🇳', avatar: ASSETS.sweet, cover: ASSETS.liveMusic,
-          online: true, verified: true, vip: true, category: ['Recommended', 'Online', 'Popular', 'Live'],
+          online: true, verified: true, vip: true, category: ['Recommended', 'Online', 'Popular'],
           bio: 'Acoustic singer & late-night DJ. Join my live room or request a private call!',
           followers: 28940, following: 92, isFollowing: false, giftsReceived: 124500, status: 'active',
           acceptsLiveCalls: true, photos: [ASSETS.sweet, ASSETS.liveMusic], videos: ['Unplugged Session (1:12)', 'Studio Tour (0:39)']
@@ -855,7 +855,7 @@
         {
           id: 'u_riya', username: 'riya_singh', displayName: 'Riya Singh', emoji: '💗',
           age: 26, country: 'India', city: 'Mumbai', flag: '🇮🇳', avatar: ASSETS.riya, cover: ASSETS.liveLounge,
-          online: true, verified: false, vip: true, category: ['Recommended', 'Online', 'Live'],
+          online: true, verified: false, vip: true, category: ['Recommended', 'Online'],
           bio: 'Fashion stylist from Mumbai. Let’s talk travel, cinema, and style.',
           followers: 19450, following: 210, isFollowing: false, giftsReceived: 76300, status: 'active',
           acceptsLiveCalls: true, photos: [ASSETS.riya, ASSETS.liveLounge], videos: ['Mumbai Sunset (0:31)']
@@ -879,53 +879,13 @@
         {
           id: 'u_anjali', username: 'anjali_yadav', displayName: 'Anjali Yadav', emoji: '🌸',
           age: 27, country: 'India', city: 'Patna', flag: '🇮🇳', avatar: ASSETS.anjali, cover: ASSETS.liveMusic,
-          online: true, verified: true, vip: false, category: ['Online', 'New', 'Live'],
+          online: true, verified: true, vip: false, category: ['Online', 'New'],
           bio: 'Storyteller & fitness coach. Live Q&A every evening!',
           followers: 16720, following: 128, isFollowing: false, giftsReceived: 61800, status: 'active',
           acceptsLiveCalls: true, photos: [ASSETS.anjali, ASSETS.liveMusic], videos: ['Morning Yoga Flow (1:05)']
         }
       ],
-      liveStreams: [
-        {
-          id: 'live_1', hostId: 'u_sweet', title: 'Midnight Acoustic Jam & VIP Q&A 🎤',
-          category: 'Music', viewers: 1428, likes: 9840, thumbnail: ASSETS.liveMusic,
-          active: true, featured: true, trending: true,
-          comments: [
-            { id: 'c1', user: 'Aarav_K', text: 'Your voice is magical tonight! 🔥', isGift: false },
-            { id: 'c2', user: 'Rohan_VIP', text: 'Sent a Diamond Crown 👑 (1,000 💎)', isGift: true },
-            { id: 'c3', user: 'Meera99', text: 'Play Tum Hi Ho next please!', isGift: false }
-          ],
-          leaderboard: [
-            { name: 'Rohan_VIP', diamonds: 5000 },
-            { name: 'Dev_Royal', diamonds: 2500 },
-            { name: 'Kabir_X', diamonds: 1000 }
-          ]
-        },
-        {
-          id: 'live_2', hostId: 'u_riya', title: 'Mumbai VIP Lounge — Ask Me Anything 💜',
-          category: 'Talk Show', viewers: 964, likes: 6210, thumbnail: ASSETS.liveLounge,
-          active: true, featured: true, trending: true,
-          comments: [
-            { id: 'c4', user: 'Vikram_S', text: 'Love the purple studio setup!', isGift: false },
-            { id: 'c5', user: 'Nisha_M', text: 'Hello from Pune! 👋', isGift: false }
-          ],
-          leaderboard: [
-            { name: 'Vikram_S', diamonds: 3500 },
-            { name: 'Arjun99', diamonds: 1500 }
-          ]
-        },
-        {
-          id: 'live_3', hostId: 'u_anjali', title: 'Evening Chill & Storytelling 🌸',
-          category: 'Lifestyle', viewers: 612, likes: 4120, thumbnail: ASSETS.liveMusic,
-          active: true, featured: false, trending: false,
-          comments: [
-            { id: 'c6', user: 'Karan_D', text: 'Always the best vibes here!', isGift: false }
-          ],
-          leaderboard: [
-            { name: 'Karan_D', diamonds: 1200 }
-          ]
-        }
-      ],
+      liveStreams: [],
       gifts: [
         { id: 'g_rose', name: 'Red Rose', icon: '🌹', cost: 10, tier: 'starter', fx: 'float' },
         { id: 'g_heart', name: 'Sweet Heart', icon: '💖', cost: 20, tier: 'starter', fx: 'float' },
@@ -962,7 +922,6 @@
       calls: [],
       notifications: [
         { id: 'n1', type: 'bonus', title: '50,000 Free Diamonds Credited!', body: 'Your one-time VibeCall Pro signup bonus is ready upon registration.', time: 'Just now', read: false },
-        { id: 'n3', type: 'live', title: 'Sweet Angel is LIVE now!', body: 'Midnight Acoustic Jam & VIP Q&A 🎤', time: '12m ago', read: false },
         { id: 'n4', type: 'reward', title: 'Daily Check-in Available', body: 'Claim Day 1 reward: 500 free diamonds!', time: 'Just now', read: false }
       ],
       blockedUserIds: [],
@@ -985,7 +944,20 @@
         if (DB.config.adminPin === '1234') {
           DB.config.adminPin = '772586';
         }
-        DB.users.forEach(u => { if (typeof u.walletBalance !== 'number') u.walletBalance = 50000 + (u.giftsReceived || 0); });
+        // Permanently remove legacy demo live streams & demo live notification
+        if (Array.isArray(DB.liveStreams)) {
+          DB.liveStreams = DB.liveStreams.filter(s => !['live_1', 'live_2', 'live_3'].includes(s.id));
+        } else {
+          DB.liveStreams = [];
+        }
+        if (Array.isArray(DB.notifications)) {
+          DB.notifications = DB.notifications.filter(n => n.id !== 'n3');
+        }
+        DB.users.forEach(u => {
+          if (typeof u.walletBalance !== 'number') u.walletBalance = 50000 + (u.giftsReceived || 0);
+          if (Array.isArray(u.category)) u.category = u.category.filter(c => c !== 'Live');
+        });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch (e2) {}
       }
     }
   } catch (e) {}
@@ -1508,6 +1480,7 @@
       }
       if (UI.exploreCountry !== 'All' && (u.country || '').toLowerCase() !== UI.exploreCountry.toLowerCase()) return false;
       if (UI.exploreCategory === 'Recommended') return true;
+      if (UI.exploreCategory === 'Live') return DB.liveStreams.some(l => l.hostId === u.id && l.active);
       return u.category.includes(UI.exploreCategory);
     });
     const categories = ['Recommended', 'Online', 'New', 'Popular', 'Live'];
@@ -1682,25 +1655,33 @@
             <h3 class="font-extrabold text-xs uppercase tracking-wider text-purple-200">🔥 Popular Live Streams</h3>
             <button data-action="switch-tab" data-tab="live" class="text-xs font-bold text-pink-300">Open Live</button>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            ${DB.liveStreams.filter(l => l.active).slice(0, 2).map(l => {
-              const host = getUser(l.hostId);
-              return `
-                <div data-action="join-live" data-lid="${l.id}" class="relative rounded-2xl overflow-hidden border border-pink-400/35 cursor-pointer group">
-                  <img src="${l.thumbnail}" alt="${escapeHtml(l.title)}" class="w-full h-28 object-cover" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
-                  <div class="absolute top-1.5 left-1.5 flex items-center gap-1">
-                    <span class="px-1.5 py-0.5 rounded bg-rose-600 text-[9px] font-black text-white">LIVE</span>
-                    <span class="px-1.5 py-0.5 rounded bg-black/60 text-[9px] font-bold text-white">👁 ${formatNum(l.viewers)}</span>
-                  </div>
-                  <div class="absolute bottom-1.5 left-2 right-2">
-                    <div class="text-xs font-extrabold truncate">${escapeHtml(host ? host.displayName : 'Host')}</div>
-                    <div class="text-[10px] text-purple-200 truncate">${escapeHtml(l.title)}</div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+          ${(() => {
+            const activeLives = DB.liveStreams.filter(l => l.active).slice(0, 2);
+            if (activeLives.length === 0) {
+              return `<div class="glass-card rounded-2xl p-4 text-center text-xs text-purple-300">No Live Streams Right Now. Tap <span class="text-pink-300 font-bold">+ Create Live</span> to go live!</div>`;
+            }
+            return `
+              <div class="grid grid-cols-2 gap-2.5">
+                ${activeLives.map(l => {
+                  const host = getUser(l.hostId);
+                  return `
+                    <div data-action="join-live" data-lid="${l.id}" class="relative rounded-2xl overflow-hidden border border-pink-400/35 cursor-pointer group">
+                      <img src="${l.thumbnail}" alt="${escapeHtml(l.title)}" class="w-full h-28 object-cover" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div>
+                      <div class="absolute top-1.5 left-1.5 flex items-center gap-1">
+                        <span class="px-1.5 py-0.5 rounded bg-rose-600 text-[9px] font-black text-white">LIVE</span>
+                        <span class="px-1.5 py-0.5 rounded bg-black/60 text-[9px] font-bold text-white">👁 ${formatNum(l.viewers)}</span>
+                      </div>
+                      <div class="absolute bottom-1.5 left-2 right-2">
+                        <div class="text-xs font-extrabold truncate">${escapeHtml(host ? host.displayName : 'Host')}</div>
+                        <div class="text-[10px] text-purple-200 truncate">${escapeHtml(l.title)}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          })()}
         </div>
       </div>
     `;
@@ -1810,7 +1791,7 @@
         </div>
 
         <div class="space-y-3">
-          ${streams.length === 0 ? `<div class="glass-card rounded-2xl p-6 text-center text-xs text-purple-300">No active live streams right now. Tap Go Live to start broadcasting!</div>` : streams.map(s => {
+          ${streams.length === 0 ? `<div class="glass-card rounded-2xl p-6 text-center space-y-1"><div class="text-sm font-extrabold text-white">No Live Streams Right Now</div><div class="text-xs text-purple-300">Tap <span class="text-amber-300 font-bold">Create Live</span> above to start broadcasting!</div></div>` : streams.map(s => {
             const host = getUser(s.hostId);
             return `
               <div class="rounded-3xl overflow-hidden border border-purple-400/35 bg-[#15082b] shadow-xl">
@@ -2383,7 +2364,7 @@
                 <div class="min-w-0">
                   <div class="font-black text-sm text-white truncate">VibeCall <span class="text-amber-400">Pro</span></div>
                   <div class="text-[10px] text-purple-200/80 uppercase tracking-wider">Connect. Talk. Live.</div>
-                  <div class="text-[10px] text-purple-300/70 mt-0.5 font-mono truncate">v1.0.0 • com.vibecallpro.abb.app</div>
+                  <div class="text-[10px] text-purple-300/70 mt-0.5 font-mono truncate">v1.0.0 • com.vibecallpro.connect.live</div>
                 </div>
               </div>
               <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 flex-shrink-0">Official</span>
