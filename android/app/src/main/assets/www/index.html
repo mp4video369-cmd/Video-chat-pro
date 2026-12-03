@@ -3781,6 +3781,25 @@
       UI.hostLiveComments = [{ user: 'System', text: 'Live stream created! Your live camera is active & viewers can join on Video Call for FREE (0 💎).' }];
       UI.hostCamOn = true;
       UI.hostMicOn = true;
+
+      const me = getCurrentAccount();
+      const newLiveId = 'live_' + Date.now();
+      UI.activeHostingLiveId = newLiveId;
+      DB.liveStreams.unshift({
+        id: newLiveId,
+        hostId: me.id,
+        title: UI.hostLiveTitle,
+        category: UI.hostLiveCategory,
+        viewers: 24,
+        likes: 18,
+        thumbnail: me.avatar || DEFAULT_USER_AVATAR,
+        active: true,
+        featured: true,
+        trending: true,
+        comments: UI.hostLiveComments,
+        leaderboard: [{ name: me.displayName, diamonds: 0 }]
+      });
+      saveDB();
       saveSessionState();
       closeModal();
       render();
@@ -3832,10 +3851,16 @@
         }
       }, 3500);
     } else if (act === 'end-host-live') {
+      if (UI.activeHostingLiveId) {
+        const s = DB.liveStreams.find(l => l.id === UI.activeHostingLiveId);
+        if (s) s.active = false;
+      }
       UI.isHostingLive = false;
+      UI.activeHostingLiveId = null;
       UI.hostLiveGuest = null;
       UI.hostIncomingJoinReq = null;
       stopLocalCamera();
+      saveDB();
       saveSessionState();
       if (liveBotInterval) clearInterval(liveBotInterval);
       showToast('Live stream ended cleanly.', 'info');
